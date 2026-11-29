@@ -4,7 +4,7 @@
 \usepackage{xcolor}
 \definecolor{refblue}{HTML}{244C72}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=refblue,filecolor=refblue,
-  pdftitle={An exponential lower bound for syntactically multilinear circuits}]{hyperref}
+  pdftitle={A monotone 2-CNF with an exponential lower bound for syntactically multilinear circuits}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -28,329 +28,181 @@
 \newcommand{\lamext}{\lambda_\wedge}
 \setlength{\emergencystretch}{1.5em}
 \raggedbottom
-\title{An exponential lower bound for\\syntactically multilinear circuits}
+\title{A monotone 2-CNF with an exponential\\lower bound for syntactically multilinear circuits}
 \author{}
 \date{}
 \begin{document}
 \maketitle
 \vspace{-2.5em}
 \begin{abstract}
-We exhibit a polynomial-time Boolean function on \(N\) bits whose multilinear
-representative over any field of characteristic two requires \(2^{N^\delta}\)
-wires in any syntactically multilinear arithmetic circuit, for a fixed
-\(\delta>0\). The bound holds for circuits of arbitrary depth with unbounded
-fan-out. Both deterministic decomposable circuits with internal negations
-and read-once parity branching programs with path-dependent query orders
-convert, with linear overhead, into syntactically multilinear circuits for
-this representative, so the bound applies to them as well. When
-characteristic two does not admit ports (a spectral property defined in
-the text), the bound is \(\exp(\Omega(N^{1/4}/(\log N)^{5/4}))\) wires.
+Mark vertices and edges of the complete graph \(K_n\). Accept if every
+unmarked edge has both endpoints marked. This predicate is a monotone
+2-CNF with \(N=n+\binom n2\) inputs and \(n(n-1)\) clauses. For every
+characteristic \(\chi\), including zero, there is a \(\delta_\chi>0\)
+such that its multilinear representative requires
+\(2^{N^{\delta_\chi}}\) wires in syntactically multilinear arithmetic
+circuits, even with unrestricted depth and fan-out.
 
-We then prove a bound of the form \(2^{N^\delta}\) in every
-characteristic, including zero, for one function that does not depend on
-the characteristic. This function replaces the mod-two determinant of
-the first by one two's-complement digit of the integer determinant. When
-the characteristic does not admit ports, the argument has two
-ingredients. The depth reduction of Kumar, Oliveira and Saptharishi writes the
-circuit as a sum of products of small-scope factors drawn from a fixed
-dictionary. A sparse-support geometric certificate then assigns each
-factor a point that is closer than the cone tip, by a uniform margin, to
-every site the factor touches. Exterior
-price estimates and a parity correction from prior work apply in all
-characteristics. As a corollary, the predicate that a Boolean matrix
-represents a single cycle requires \(2^{N^{\gamma_\chi}}\) wires
-on \(N\) input bits in each characteristic \(\chi\), for some
-\(\gamma_\chi>0\). In characteristic zero the bound applies to
-decomposable probabilistic circuits whose weights may be negative.
+One homogeneous component of the representative encodes Vandermonde
+minors. A weighted sum of the representative's values on the Boolean
+cube gives the directed Hamiltonian-cycle polynomial. These reductions
+let us apply the tensor price estimates and circuit lower bounds of
+\cite{hc}. If characteristic two does not admit ports (a spectral
+condition from \cite{hc}), the bound improves to
+\(\exp(\Omega(N^{1/4}/(\log N)^{5/4}))\). The characteristic-two
+bounds also hold for deterministic decomposable circuits with internal
+negations and for read-once parity branching programs with path-dependent
+query orders. Over the reals the lower bound applies to decomposable
+probabilistic circuits with weights of either sign.
 \end{abstract}
 
-\section{Results}
-
-\subsection{Characteristic two}\label{sec:function}
-Let \(n\ge4\) be even, \(k=n/2\), and \(N=n^2+n+1\). The inputs are a
-selector bit \(\zeta\), a vector \(x\in\{0,1\}^n\), and a matrix
-\(Y\in\{0,1\}^{n\times n}\). Write \([n]=\{1,\ldots,n\}\) and
-\(I(x)=\{i:x_i=1\}\). Define
-\begin{equation}\label{eq:fn}
- f_n(\zeta,x,Y)=
- \begin{cases}
- \one\{Y\text{ is the permutation matrix of a single }n\text{-cycle}\},
-       & \zeta=0,\\
- \det_{\F_2}Y_{[k],I(x)}, & \zeta=1,\ |I(x)|=k,\\
- 0, & \zeta=1,\ |I(x)|\ne k .
- \end{cases}
+\section{The function and the lower bounds}\label{sec:function}
+Let \([n]=\{1,\ldots,n\}\) and \(E_n=\binom{[n]}2\). Give each vertex
+\(i\) of \(K_n\) a bit \(x_i\) and each edge \(\{i,j\}\) a bit \(y_{ij}\).
+The value \(1\) marks the corresponding vertex or edge. Define
+\begin{equation}\label{eq:cnf}
+ H_n(x,y)=\bigwedge_{1\le i<j\le n}
+       \bigl((x_i\lor y_{ij})\land(x_j\lor y_{ij})\bigr),
+ \qquad N=n+\binom n2 .
 \end{equation}
-Here \(Y_{[k],I}\) consists of the first \(k\) rows of \(Y\) and the
-columns in \(I\), in increasing order. The function \(f_n\) is computable
-in polynomial time: for \(\zeta=0\), check that \(Y\) is a permutation
-matrix and follow the orbit of \(1\); for \(\zeta=1\), run Gaussian
-elimination on the selected columns. Let \(F_n\) be its unique multilinear
-representative over \(\F_2\), viewed over any field \(F\) of
-characteristic two by scalar extension. Uniqueness follows by
-interpolation in one Boolean variable at a time.
+This accepts exactly the vertex covers of the incidence graph of \(K_n\),
+the bipartite graph with one node per vertex and one per edge of \(K_n\).
+Testing the \(n(n-1)\) incidences takes \(O(N)\) time.
 
-The \emph{scope} of an arithmetic gate is the set of variables labeling
-inputs that reach it. A circuit is \emph{syntactically multilinear} (SML)
-if the two input scopes of every multiplication are disjoint. Gates are
-binary additions, subtractions, and multiplications; arbitrary field
-constants are allowed; depth and fan-out are unrestricted; and size is
-the number of wires. A binary circuit with \(g\) arithmetic gates has
-\(2g\) input wires to those gates, counted with multiplicity, so wire and
-gate counts agree up to a factor of two.
+Let \(P_n\) be the multilinear representative of \(H_n\). Interpolation
+in the basis \(1-z,z\) for each bit gives integer coefficients whose
+images in any field give the unique representative there.
+A gate's \emph{scope} consists of the input variables that reach it.
+A circuit is \emph{syntactically multilinear} (SML) if the two input
+scopes of every multiplication are disjoint.
 
-Whether a characteristic \emph{admits ports} is a property defined in
-\cite{hc} and recalled in Section~\ref{sec:classes}; which
-characteristics have it is not known.
-
-\begin{theorem}[Characteristic two]\label{thm:two}
-There is a \(\delta>0\) such that for all sufficiently large even \(n\)
-and every field \(F\) of characteristic two, any syntactically
-multilinear arithmetic circuit over \(F\) computing \(F_n\) has at least
-\(2^{N^\delta}\) wires. If characteristic two does not admit ports, the
-number \(s\) of wires satisfies \(\log s=\Omega(N^{1/6})\).
+\begin{theorem}[Incidence graph 2-CNF]\label{thm:main}
+For every characteristic \(\chi\), zero or a prime, there is a
+\(\delta_\chi>0\) such that, for all sufficiently large \(n\) and every
+field of characteristic \(\chi\), every SML circuit computing \(P_n\)
+has wire count \(s\ge 2^{N^{\delta_\chi}}\). If \(\chi\) does not admit
+ports, then for an absolute \(\alpha>0\),
+\begin{equation}\label{eq:all-quant}
+ \log s=\Omega\bigl(N^{\alpha/(6+3\alpha)}\bigr).
+\end{equation}
+If \(\chi=2\) and this characteristic does not admit ports, then
+\begin{equation}\label{eq:two-quant}
+ \log s=\Omega\!\left(\frac{N^{1/4}}{(\log N)^{5/4}}\right).
+\end{equation}
 \end{theorem}
 
+\emph{Admitting ports} is a spectral property of a characteristic,
+defined in \cite{hc} and recalled in Section~\ref{sec:classes}. The first
+bound holds in both cases. Its exponent can depend on the characteristic.
+Circuits have binary addition, subtraction and multiplication gates,
+arbitrary field constants, unrestricted depth and arbitrary fan-out.
+Size counts wires with multiplicity, so \(g\) arithmetic gates have
+\(2g\) input wires.
+
+\subsection{Consequences for other models}
 \begin{corollary}[Deterministic decomposable circuits]\label{cor:dd}
-Every deterministic decomposable circuit (d-D) computing \(f_n\), even
-with arbitrary fan-out and negations at any gate, has at least
+Every deterministic decomposable circuit (d-D) computing \(H_n\), even
+with arbitrary fan-out and negations at any gate, requires
 \(2^{N^{\Omega(1)}}\) wires.
 \end{corollary}
 
 \begin{corollary}[Read-once parity branching programs]\label{cor:bp}
-Every syntactic read-once parity branching program computing \(f_n\) has
-at least \(2^{N^{\Omega(1)}}\) edges, even if each path queries the
+Every syntactic read-once parity branching program computing \(H_n\)
+requires \(2^{N^{\Omega(1)}}\) edges, even if each path queries the
 variables in its own order.
 \end{corollary}
 
-Both Boolean models admit linear-size simulations by SML circuits over \(\F_2\).
-Section~\ref{sec:two} proves the theorem and gives both simulations.
-Appendix~\ref{app:sharp-two} sharpens the bound on \(\log s\) in the
-case without ports to \(\Omega(N^{1/4}/(\log N)^{5/4})\) for all three models.
-
-\subsection{All characteristics}\label{sec:function-all}
-The second function replaces the determinant over \(\F_2\) by a digit of
-a determinant over the integers, so that its definition does not involve
-a field. Put
-\[
- D(x,Y)=\begin{cases}\det_{\Z}Y_{[k],I(x)},&|I(x)|=k,\\
- 0,&\text{otherwise.}\end{cases}
-\]
-A \(k\times k\) determinant with entries in \(\{0,1\}\) is a sum of
-\(k!\) terms in \(\{-1,0,1\}\), so \(|D|\le k!\). Set
-\[
- r=r_n=1+\lceil\log_2(k!+1)\rceil .
-\]
-Then \(-2^{r-1}\le D\le2^{r-1}-1\), so \(D\) has a two's-complement
-representation with \(r\) digits. For \(0\le j<r\) let \(b_j(D)\) be bit
-\(j\) of the integer in \([0,2^r-1]\) congruent to \(D\) modulo \(2^r\),
-with bits numbered from zero. Then
-\begin{equation}\label{eq:twos}
- D=\sum_{j=0}^{r-2}2^j\,b_j(D)\;-\;2^{r-1}\,b_{r-1}(D).
-\end{equation}
-The new input is a \emph{digit index} \(j\), written in binary with
-\(\lceil\log_2r\rceil\) bits. Define
-\[
- f^*_n(\zeta,x,Y,j)=
- \begin{cases}
- \one\{Y\text{ is the permutation matrix of a single }n\text{-cycle}\},
-       &\zeta=0,\\
- b_j(D(x,Y)),&\zeta=1,\ j<r,\\
- 0,&\zeta=1,\ j\ge r.
- \end{cases}
-\]
-For \(\zeta=0\) the function ignores \(x\) and \(j\). It has
-\(n^2+n+1+\lceil\log_2r_n\rceil=n^2+O(n)\) inputs; in statements about
-\(f^*_n\) the letter \(N\) denotes this number. The function is
-computable in polynomial time: for \(\zeta=1\), compute the integer
-determinant by fraction-free elimination and read one digit.
-
-Let \(F^*_n\) be the multilinear polynomial with integer coefficients
-that agrees with \(f^*_n\) on the Boolean cube. Over a field \(F\) we use
-the image of \(F^*_n\) in \(F[\zeta,x,Y,j]\), which is the unique
-multilinear polynomial over \(F\) agreeing with \(f^*_n\) on the cube.
-
-The least significant two's-complement digit of an integer is its residue
-modulo two, even for negative integers. Hence the first function is a
-restriction of the second:
-\begin{equation}\label{eq:restrict}
- f^*_n(\zeta,x,Y,0)=f_n(\zeta,x,Y),
-\end{equation}
-where the digit index \(0\) is encoded by the all-zero word.
-
-\begin{theorem}[All characteristics]\label{thm:all}
-For every characteristic \(\chi\), zero or a prime, there is a
-\(\delta_\chi>0\) such that for all sufficiently large even \(n\) and
-every field \(F\) of characteristic \(\chi\), any syntactically
-multilinear arithmetic circuit over \(F\) computing \(F^*_n\) has at least
-\(2^{N^{\delta_\chi}}\) wires. If \(\chi\) does not admit ports, the
-number \(s\) of wires satisfies
-\begin{equation}\label{eq:all-quant}
- \log s=\Omega\bigl(N^{\alpha/(6+3\alpha)}\bigr)
-\end{equation}
-for an absolute constant \(\alpha>0\).
-\end{theorem}
+Both corollaries inherit~\eqref{eq:two-quant} when characteristic two
+does not admit ports. Section~\ref{sec:sim} proves both statements by
+linear-size simulations over \(\F_2\).
 
 \begin{corollary}[Read-once algebraic branching programs]\label{cor:abp}
-For every characteristic \(\chi\) and every field \(F\) of characteristic
-\(\chi\), every syntactic read-once algebraic branching program over
-\(F\) that agrees with \(f^*_n\) on the Boolean cube has at least
-\(2^{N^{\delta}}\) edges, for any fixed \(\delta<\delta_\chi\) and all
-large \(n\). Each path may read the variables in its own order.
+For every field of characteristic \(\chi\), a syntactic read-once
+algebraic branching program agreeing with \(H_n\) on the Boolean cube
+requires at least \(2^{N^\delta}\) edges for every fixed
+\(0<\delta<\delta_\chi\) and all sufficiently large \(n\).
+Each path may read the variables in its own order.
 \end{corollary}
+
+The agreement condition is satisfied in particular by mod-\(p\) programs
+whose path count equals the Boolean output in \(\F_p\).
 
 \begin{corollary}[Probabilistic circuits with negative weights]\label{cor:pc}
-Let a decomposable probabilistic circuit over the reals, with weights of
-either sign, compute a nonzero real multiple of \(f^*_n\) on the Boolean
-cube; for instance, the uniform distribution on the inputs accepted by
-\(f^*_n\). Then it has at least \(2^{N^{\delta}}\) edges, for any fixed
-\(\delta<\delta_0\) and all large \(n\), where \(\delta_0\) is the
-exponent of Theorem~\ref{thm:all} in characteristic zero.
+A decomposable probabilistic circuit over the reals that computes a
+nonzero scalar multiple of \(H_n\) on the Boolean cube requires
+\(2^{N^\delta}\) edges for every fixed \(0<\delta<\delta_0\) and all
+sufficiently large \(n\). The weights may have either sign.
 \end{corollary}
 
-Branching programs are defined in Section~\ref{sec:sim} and
-probabilistic circuits in Section~\ref{sec:prob-sim}.
-Corollary~\ref{cor:abp} covers mod-\(p\) path-counting programs whose path
-count, as an element of \(\F_p\), equals the Boolean output. It does not
-cover semantic read-once programs, or programs that accept when the path
-count is merely nonzero. Corollary~\ref{cor:pc} assumes neither
-smoothness nor determinism, and the input units of the circuit may be
-arbitrary real functions of single variables. It uses
-Theorem~\ref{thm:all} in characteristic zero: real weights cannot be
-reduced modulo two, so Theorem~\ref{thm:two} does not apply.
-
-By~\eqref{eq:restrict}, pinning the digit index to \(0\) turns a circuit
-for \(F^*_n\) over a field of characteristic two into a circuit for
-\(F_n\) with no more wires, and likewise in the two Boolean models. So
-Theorem~\ref{thm:two} and Corollaries~\ref{cor:dd} and~\ref{cor:bp} hold
-for \(f^*_n\) as well, including the bound~\eqref{eq:two-quant}.
+For example, Corollary~\ref{cor:pc} applies to the uniform distribution
+on the satisfying assignments of~\eqref{eq:cnf}. The circuit may use
+arbitrary univariate input functions. Section~\ref{sec:prob-sim}
+gives the reduction to Theorem~\ref{thm:main} over the reals.
 
 \begin{corollary}[Single-cycle predicate]\label{cor:cycle}
-Let \(B_m(Y)\) be the indicator that the Boolean \(m\times m\) matrix
-\(Y\) is the permutation matrix of a single \(m\)-cycle. For every
-characteristic \(\chi\) there is a \(\gamma_\chi>0\) such that, for all
-sufficiently large \(m\) and every field of characteristic \(\chi\), any
-syntactically multilinear circuit for the multilinear representative of
-\(B_m\) requires at least \(2^{(m^2)^{\gamma_\chi}}\) wires.
+Let \(B_m(Y)\) indicate that the Boolean \(m\times m\) matrix \(Y\)
+is the permutation matrix of a single \(m\)-cycle. Over every field
+of characteristic \(\chi\), its multilinear representative requires
+at least \(2^{(m^2)^{\gamma}}\) wires in an SML circuit for every
+fixed \(0<\gamma<\delta_\chi/2\) and all sufficiently large \(m\).
 \end{corollary}
 
-\paragraph{Formulas and algebraic branching programs.}
-Multilinear formulas and syntactically multilinear algebraic branching
-programs are special cases of the circuits in Theorems~\ref{thm:two}
-and~\ref{thm:all}. A formula all of whose gates compute multilinear
-polynomials can be made syntactically multilinear without increasing its
-size \cite{raz}. A branching program in which the edges of every path
-have labels in pairwise disjoint sets of variables converts to a
-syntactically multilinear circuit by the prefix sums of
-Section~\ref{sec:sim}. Before \cite{hc}, exponential lower bounds were
-not known even for these restricted models. The best bound for
-multilinear formulas was \(n^{\Omega(\log n)}\) \cite{raz}, and for
-syntactically multilinear branching programs it was the bound
-\(\Omega(n^2/\log^2n)\) for circuits \cite{akv}.
-
-\paragraph{Relation to the general circuit bound.}
-By \cite[Theorem 1.1]{hc}, every arithmetic circuit having
-the directed Hamiltonian-cycle polynomial \(\HC_n\) as its degree-\(n\)
-homogeneous component needs
-\(\exp(c(\log n)^2/(\log\log n)^2)\) gates, in every characteristic. By the
-cycle restriction of Section~\ref{sec:cycle} and the simulations of
-Sections~\ref{sec:sim} and~\ref{sec:prob-sim}, that quasi-polynomial bound applies to all the
-models above. The contribution here is the improvement to
-\(2^{N^\delta}\). When the characteristic admits ports, the improvement
-already follows from \cite[Theorem 12.2]{hc}. Our arguments handle the
-case without ports, where syntactic multilinearity lets us replace the
-low-rank cut summands of \cite[Lemma 3.3]{hc} by exact products.
+Theorem~\ref{thm:main} also applies to multilinear formulas, since a
+formula all of whose gates compute multilinear polynomials can be made
+syntactically multilinear without increasing its size \cite{raz}.
 
 \subsection{Overview of the proof}\label{sec:overview}
-If the characteristic admits ports, both theorems follow from
-\cite[Theorem 12.2]{hc} applied to the cycle branch. Suppose it does not.
-The theory of \cite{hc} assigns a \emph{price} to a tensor whose legs
-are placed at sites of a metric space. Four rules matter here: local
-linear maps do not increase the price; a product of factors has price
-zero when the legs of each factor sit at one point; moving a leg costs
-the distance moved times a logarithmic factor; and a sum of \(L\) tensors
-costs at most a term proportional to \(\log L\) more than its most
-expensive summand. We say that legs placed at a point before they are
-moved are \emph{supplied} from that point, their \emph{supplier}. The cost of supplying all legs
-from the tip of a cone, called the \emph{star budget}, bounds the price
-of every tensor on the given sites. Both theorems compare two estimates
-of the price of a table of maximal minors.
+For a fixed set \(I\) of marked vertices, each edge outside \(\binom I2\)
+must be marked. Hence \(P_n(\one_I,y)\) is the product of those edge
+variables. Its degree is \(\binom n2-\binom{|I|}2\). For even \(n\ge4\),
+taking one edge-degree component selects exactly the sets of size \(n/2\).
+Substituting \(y_{ij}=1/(u_j-u_i)\) for distinct scalars \(u_i\) and
+multiplying by all the differences leaves
+\(\prod_{i<j,\ i,j\in I}(u_j-u_i)\), the Vandermonde determinant on
+the marked columns. Lemma~\ref{lem:realize} obtains this entire family of
+minor tables from one circuit whose scopes are fixed before the
+parameters are chosen.
+
+If the characteristic admits ports, we instead assign weights to the
+Boolean inputs and sum over all satisfying assignments. Regarding the
+vertices of \(K_{h^2}\) as pairs of positions and cities, one coefficient
+of this sum is the directed Hamiltonian-cycle polynomial of order \(h\).
+Fixing city 1 in the first position counts each directed cycle once in
+every characteristic. Proposition~\ref{prop:ports} transfers the
+unrestricted circuit bound of \cite[Theorem 12.2]{hc} to \(P_n\).
+
+If the characteristic does not admit ports, the proof compares two
+estimates of the \emph{price} of a Vandermonde minor table. Its bits
+are placed at sites of a metric cone. Supplying all bits from the tip
+gives an upper bound on the price, called the \emph{star budget}.
+For any placement used below, the exterior estimates from \cite{hc}
+provide a Vandermonde table with price close to that budget.
 
 \paragraph{Characteristic two.}
-\begin{enumerate}
-\item \emph{Cuts} (Lemma~\ref{lem:cut}). A syntactically multilinear
-circuit with \(s\) wires determines a list of at most \(s+1\) balanced
-cuts of the bits \(x\). Under every specialization of the remaining
-variables, the output is a sum of products, one across each listed cut.
-We say that the list \emph{serves} such a sum.
-\item \emph{Minor tables.} For Boolean \(x\) the determinant branch is
-multilinear in \(Y\), so any matrix \(C\) may be substituted for the
-first \(k\) rows of \(Y\). The result is the \emph{minor table}
-\(T_C\colon x\mapsto\det C_{I(x)}\). One list of cuts therefore serves
-every minor table.
-\item \emph{Prices} (Proposition~\ref{prop:cuts}). Place the \(n\) bits at
-\(n\) unit sites around the tip of a cone. Some minor table has price
-within \(O((\log n)^2)\) of the star budget (Lemma~\ref{lem:star}). Every
-product across a listed cut is cheaper than the star budget by a fixed
-margin, because each side of the cut can be supplied from its own point.
-The binary lamp certificate of \cite{hc} (Lemma~\ref{lem:lamp}) provides
-one placement for all the cuts. If \(\log(2L)\le n^{1/3}\), Hoeffding's
-inequality gives biases that work for every cut at once. Moving the two
-suppliers of each cut by the same scale \(n^{-1/2}\) then saves more than
-the cost of summing the \(L\) products.
-\end{enumerate}
+Scale every edge weight by the same parameter. A marked set of size
+\(j\) contains \(\binom j2\) edges, so a further rescaling of the vertex
+bits gives the exponent \((j-n/2)^2\). Setting the parameter to zero
+then isolates the middle layer. This puts every Vandermonde table in
+the closure of sums of products across the original circuit's balanced
+cuts. The binary lamp certificate of \cite{hc} places the two sides of
+each cut so as to save total squared transport distance. Averaging the
+cost of a binary leg over its bias gives a quadratic function of
+distance up to an exponentially small tail. Section~\ref{sec:two} uses
+this identity to prove~\eqref{eq:two-quant} directly.
 
-\paragraph{Other characteristics.}
-The lower price estimate works with exterior powers of the minor table.
-In characteristic two these are its ordinary tensor powers. In other
-characteristics they differ by signs, and correcting the signs costs
-\(\log2\) per site (Lemma~\ref{lem:sign}). That exceeds what one bit per
-site can save. Several bits per site amortize the correction, but a
-balanced cut may then split the bits of a site, and the binary
-certificate no longer applies. The proof of Theorem~\ref{thm:all} avoids
-cuts.
-\begin{enumerate}
-\item \emph{Realization} (Lemma~\ref{lem:realize}). By~\eqref{eq:twos}, a
-weighted sum of the \(r\) digit restrictions of a circuit for \(F^*_n\)
-computes the integer determinant. For Boolean \(x\) this is multilinear
-in \(Y\), so the entries of \(Y\) may be treated as coefficients. The
-result is one SML circuit in the bits \(x\) over a polynomial ring.
-Specializing its coefficients to any matrix \(C\) gives the minor table
-\(T_C\).
-\item \emph{Dictionary} (Lemma~\ref{lem:dict}). A division-free depth
-reduction writes that circuit as a sum of \(L\) products. Every factor has
-scope at most \(t\) and comes from a fixed dictionary of polynomially many
-labeled polynomials, and \(\log L=O((n/t)\log(2+s+n))\). The scopes are
-fixed before \(C\) is chosen.
-\item \emph{Lower price} (Section~\ref{sec:exterior}). Place \(da\)
-bits at \(d\) unit sites around the tip of a cone, \(a\) bits per site.
-The exterior near-star estimate \cite[Theorem 8.1]{hc} gives a matrix
-\(C\) whose exterior value is within \(O((\log n)^2(1+d/a))\) of the star
-budget. The sign correction costs \(d\log2\) in total.
-\item \emph{Upper price} (Section~\ref{sec:proof-all}). The pointwise
-certificate (Theorem~\ref{thm:cert}) gives one placement of the sites,
-and one point for every dictionary factor, such that the factor's point
-is at distance at most \(1-\varepsilon\) from every site the factor
-touches. A factor with small scope touches few sites, and the certificate
-covers every site it touches, whichever of the site's bits it contains.
-Supplying each factor of a product from its own point therefore saves a
-fixed margin on every bit. The saving is of order \(da/\log s\), and
-summing the products costs \(O(\sqrt{\log d}\,\log L)\).
-\end{enumerate}
-With \(a=d^{\alpha/2}\) and \(t=d^{\alpha}\), the saving exceeds the
-sign correction, the near-star error and the cost of the sum unless
-\(\log s\ge d^{\alpha/3}\).
-
-\paragraph{Organization.}
-Sections~\ref{sec:common} and~\ref{sec:prices} give the cycle restriction
-and the price rules. Section~\ref{sec:two} proves Theorem~\ref{thm:two}
-and concludes with the d-D and read-once parity branching program
-corollaries. Appendix~\ref{app:sharp-two} gives the sharper estimate in
-characteristic two. For Theorem~\ref{thm:all}, Section~\ref{sec:exterior}
-gives the exterior price estimate, Section~\ref{sec:circuit} constructs
-the factor dictionary, and Sections~\ref{sec:geometry} and~\ref{sec:proof-all}
-give the geometric certificate and price comparison.
-Section~\ref{sec:cycle-only} deduces the single-cycle bound.
-Section~\ref{sec:status} collects remarks.
+\paragraph{All characteristics.}
+Reordering exterior factors introduces signs. Grouping several bits at
+each site shares the cost of correcting the signs across those bits
+(Lemma~\ref{lem:sign}). A balanced cut can split the bits of a site, so
+instead of balanced cuts we use the depth reduction of Kumar, Oliveira,
+and Saptharishi \cite{kos}. It writes
+the circuit as a sum of products of small-scope factors drawn from a
+fixed dictionary. Theorem~\ref{thm:cert} places the sites and assigns
+each factor a point that is closer than the cone tip to each site the
+factor touches.
+Supplying each factor from its own point makes every product cheaper
+than the star budget. Section~\ref{sec:proof-all} compares the saving
+with the cost of summing the products and proves~\eqref{eq:all-quant}.
 
 \paragraph{Dependence on \cite{hc}.}
 All references are to the November~24, 2026 edition. We import the
@@ -371,7 +223,7 @@ the coordinate-exchange inequality \cite[Equation (7.1)]{hc}.
 \cite[Section 8 and Theorem 8.1]{hc}.
 \item The bound for characteristics with ports \cite[Theorem 12.2]{hc}
 and the sparse Hamiltonian-cycle projection \cite[Lemma 3.4]{hc}.
-\item For Theorem~\ref{thm:two} only: the binary lamp certificate
+\item For the characteristic-two estimate, the binary lamp certificate
 \cite[Theorem 7.1]{hc} and the flag calculus
 \cite[Sections 9 and 10]{hc}.
 \end{itemize}
@@ -429,61 +281,138 @@ syntactically multilinear circuit over the reals. Apart from \cite{hc},
 we know of no superpolynomial lower bound for such circuits without a
 further structural restriction.
 
-\section{Restrictions and characteristics with ports}\label{sec:common}
-The proofs use restrictions of the polynomials \(F_n\) and \(F^*_n\). With
-the selector at \(0\) we extract a homogeneous component. With the
-selector at \(1\) we obtain, for every matrix \(C\), a tensor in
-distinguished bits.
-A function \(T\) on \(\{0,1\}^{\nu}\) with values in a field is regarded
-as a tensor with \(\nu\) legs of dimension two; this is the \emph{value
-tensor} of any polynomial that agrees with \(T\) on the cube. We work with
-value tensors, not coefficient tensors. For even \(\nu\) and a matrix
-\(C\) with \(\nu/2\) rows and \(\nu\) columns, the \emph{minor table} is
+\section{Two reductions from the incidence predicate}\label{sec:common}
+Write \(I(x)=\{i:x_i=1\}\) and let \(\one_I\) denote the indicator
+vector of \(I\). Over every field, fixing \(x=\one_I\) gives
+\begin{equation}\label{eq:incidence-monomial}
+ P_n(\one_I,y)=\prod_{e\in E_n\setminus\binom I2}y_e .
+\end{equation}
+Indeed, an edge bit is free if both endpoints are marked and is forced
+to one otherwise. Both sides of~\eqref{eq:incidence-monomial} are
+multilinear and agree on the cube. Also, for \(\nu\le n\), setting all
+vertex and edge bits outside \(K_\nu\) to one restricts \(P_n\) to
+\(P_\nu\). This restriction preserves syntactic multilinearity.
+
+\subsection{Extracting the Vandermonde minor tables}\label{sec:realize}
+We may extend the field \(F\) to an uncountable algebraically closed
+field \(K\) of the same characteristic. A circuit over \(F\) still
+computes the same formal polynomial over \(K\). View a function on
+\(\{0,1\}^\nu\) as its \emph{value tensor} with one binary leg per bit.
+For even \(\nu\), let \(k=\nu/2\) and let \(C\) be a \(k\times\nu\)
+matrix. Its \emph{minor table} is the tensor
 \begin{equation}\label{eq:minor}
  T_C(x)=
- \begin{cases}\det C_{I(x)},& |I(x)|=\nu/2,\\0,& |I(x)|\ne \nu/2,\end{cases}
- \qquad x\in\{0,1\}^{\nu},
+ \begin{cases}\det C_{I(x)},& |I(x)|=k,\\0,& |I(x)|\ne k,\end{cases}
 \end{equation}
-where \(C_I\) consists of the columns in \(I\) in increasing order.
+where \(C_I\) lists the selected columns in increasing order.
+Throughout the proof, a \emph{Vandermonde table} uses columns
+\(C_j=(1,\lambda_j,\ldots,\lambda_j^{k-1})^\top\) at pairwise
+distinct parameters in \(K\). The insertion lemma \cite[Lemma 9.4]{hc}
+allows pairwise distinct parameters in both exterior estimates used below.
 
-Extending scalars to a larger field does not change a circuit, so a lower
-bound over an extension field applies to the original circuit.
-
-\subsection{The cycle restriction}\label{sec:cycle}
-Set the selector to \(0\) and all other inputs outside \(Y\) to \(0\).
-By interpolation, in every characteristic the representative of the
-restricted function, for \(f_n\) and for \(f^*_n\) alike, is the formal
-polynomial
+\begin{lemma}[One circuit for the Vandermonde tables]\label{lem:realize}
+Given an \(s\)-wire SML circuit for \(P_n\) and even \(4\le\nu\le n\),
+there is an SML circuit in \(x_1,\ldots,x_\nu\) of size
+\(S=O(\nu^2(s+1))\) over the polynomial ring
+\(R=K[b,(v_e)_{e\in E_\nu}]\). Every Vandermonde table on \(\nu\) bits
+is the value tensor of a scalar specialization of this one circuit.
+\end{lemma}
+\begin{proof}
+Restrict to \(P_\nu\). Put \(D=\binom{\nu}{2}\) and \(k=\nu/2\).
+Over \(R\), compute
 \[
- \sum_{\pi\text{ an }n\text{-cycle}}
-      \prod_{i=1}^n Y_{i,\pi(i)}
-      \prod_{(i,l):\,l\ne\pi(i)}(1-Y_{il}).
+ G(x)=b\,[t^{D-\binom k2}]\,P_\nu\bigl(x,(t v_e)_{e\in E_\nu}\bigr).
 \]
-Each summand
-is the indicator that \(Y\) equals one particular permutation matrix. Its
-degree-\(n\) part is the product of the \(n\) positive literals, so the
-degree-\(n\) homogeneous component is the directed Hamiltonian-cycle
-polynomial \(\HC_n\).
+The polynomial in \(t\) has degree at most \(D\). Interpolation at
+\(D+1\) distinct elements of \(K\) uses \(D+1\) copies of the original
+circuit and a linear combination of their outputs. Each edge input
+has become a coefficient in \(R\), so all products retain disjoint
+\(x\)-scopes. This proves the size bound.
 
-\begin{proposition}[Characteristics with ports]\label{prop:ports}
-Suppose the characteristic \(\chi\) admits ports
-(Section~\ref{sec:classes}). There is an
-\(\varepsilon>0\) such that for all sufficiently large even \(n\) and
-every field \(F\) of characteristic \(\chi\), every arithmetic circuit
-over \(F\) computing \(F^*_n\), or computing \(F_n\) when \(\chi=2\), has
-at least \(2^{N^{\delta}}\) wires, for any fixed
-\(\delta<\varepsilon/2\).
+By~\eqref{eq:incidence-monomial}, at \(x=\one_I\) the exponent of \(t\)
+is \(D-\binom{|I|}2\). It equals \(D-\binom k2\) exactly when
+\(|I|=k\), since \(k\ge2\). Given the Vandermonde parameters, take
+\(w_{ij}=\lambda_j-\lambda_i\), \(v_{ij}=w_{ij}^{-1}\), and
+\(b=\prod_{i<j}w_{ij}\). On the \(k\)-slice,
+\[
+ G(\one_I)=b\prod_{e\in E_\nu\setminus\binom I2}v_e
+   =\prod_{\substack{i<j\\i,j\in I}}(\lambda_j-\lambda_i)=\det C_I .
+\]
+Off that slice \(G(\one_I)=0\). Only the coefficients depend on the
+chosen parameters.
+\end{proof}
+
+\subsection{Extracting Hamiltonian cycles}\label{sec:cycle}
+Write \(\HC_h(X)\) for the sum of the arc monomials of all directed
+Hamiltonian cycles on \([h]\), counting each cycle once up to rotation.
+In this subsection, circuits are ordinary arithmetic circuits computing
+the formal polynomial \(P_n\); their multiplication gates may have
+overlapping scopes.
+
+\begin{proposition}[Unrestricted arithmetic circuits]\label{prop:ports}
+Over every field, for all \(n\) sufficiently large in terms of the
+characteristic,
+every arithmetic circuit computing \(P_n\) requires
+\(\exp(\Omega((\log N)^2/(\log\log N)^2))\) wires.
+If the characteristic admits ports and \(\varepsilon\) is the exponent
+of \cite[Theorem 12.2]{hc} in that characteristic, the lower bound is
+\(2^{N^\delta}\) for every fixed \(0<\delta<\varepsilon/4\).
 \end{proposition}
 
 \begin{proof}
-By \cite[Theorem 12.2]{hc} there is an \(\varepsilon>0\) such that every
-arithmetic circuit having \(\HC_n\) as its degree-\(n\) homogeneous
-component needs more than \(2^{n^\varepsilon}\) gates for all large
-\(n\), over every field of this characteristic. The cited bound even
-applies to limits of coefficient vectors, as in border complexity. The
-cycle restriction exhibits \(\HC_n\) as the degree-\(n\) homogeneous
-component of a restriction of the polynomial computed. Since
-\(N=n^2+O(n)\), the claim follows.
+Put \(h=\lfloor\sqrt n\rfloor\) and restrict to \(K_{h^2}\).
+Index its vertices by \((p,i)\in[h]^2\), with \(p\) a position on a
+tour and \(i\) a city. Temporarily denote vertices by \(v\) and edges
+by \(e\). Give the values \(0,1\) of a vertex bit weights \(1,t b_v\),
+and the values \(0,1\) of an edge bit weights \(w_e-1,1\). For a fixed
+marked set \(I\), summing over a free edge gives \(w_e\) and summing
+over a forced edge gives one. Hence the weighted sum of all satisfying
+assignments is
+\begin{equation}\label{eq:tour-sum}
+ Z(t)=\sum_{I\subseteq[h]^2}t^{|I|}
+             \prod_{v\in I}b_v\prod_{e\in\binom I2}w_e .
+\end{equation}
+
+Set \(b_{1,i}=0\) for \(i\ne1\), and all other \(b_v=1\). Give an
+edge weight zero if its endpoints share a position or a city. Among the
+remaining edges give \(\{(p,i),(p+1,j)\}\) weight \(X_{ij}\), with
+positions read cyclically, and give all other edges weight one. When \(h\ge3\),
+each consecutive pair of positions has a unique cyclic direction.
+A surviving set of size \(h\) places a different city in each position,
+starting with city 1. Its weight is the product of the arc variables
+along the tour. Conversely each directed Hamiltonian cycle has exactly
+one such placement. Thus \([t^h]Z(t)=\HC_h(X)\) in every characteristic.
+
+It remains to compute the weighted sum from an arbitrary circuit for
+\(P_{h^2}\). Let \(M=h^2+\binom{h^2}2\) be its input count, and let
+\(a_j,c_j\) be the weights assigned above to the values \(0,1\) of
+input \(j\). Introduce \(z\) and put
+\[
+ A_j=1+z(a_j-1),\qquad B_j=zc_j,\qquad D_j=A_j+B_j .
+\]
+By multilinear interpolation,
+\[
+ W(z)=\Bigl(\prod_{j=1}^M D_j\Bigr)
+         P_{h^2}\bigl((B_j/D_j)_{j=1}^M\bigr)
+   =\sum_{\sigma\in\{0,1\}^M}H_{h^2}(\sigma)
+         \prod_{\sigma_j=0}A_j\prod_{\sigma_j=1}B_j .
+\]
+The right side has \(z\)-degree at most \(M\), and \(W(1)=Z(t)\).
+Compute the left side modulo \(z^{M+1}\) over \(K[t,X]\). Each \(D_j\)
+has constant term one, so its inverse in this ring is
+\(\sum_{r=0}^M(1-D_j)^r\). Representing residues by their \(M+1\)
+coefficients implements every circuit gate by addition or truncated
+convolution with polynomial overhead. This computes all coefficients
+of \(W\), and their sum is \(W(1)\). The computation works even when
+some \(D_j\) vanishes at \(z=1\). Finally \(\deg_t Z\le h^2\), so interpolation over \(K\)
+extracts \([t^h]Z\). Starting from \(s\) wires we obtain an ordinary
+division-free arithmetic circuit for \(\HC_h\) of size \(n^{O(1)}(s+1)\).
+
+Apply \cite[Theorems 1.1 and 12.2]{hc} over \(K\). The former gives
+\(\log(s+1)+O(\log n)=\Omega((\log h)^2/(\log\log h)^2)\), and the
+latter gives \(\log(s+1)+O(\log n)=\Omega(h^\varepsilon)\) when the
+characteristic admits ports. Since \(N=\Theta(h^4)\), both bounds
+follow over the original field.
 \end{proof}
 
 \section{Prices}\label{sec:prices}
@@ -498,9 +427,9 @@ linear map at each site. A \emph{spectral point} is a nonnegative
 function \(\varphi\) on such tensors that is monotone under restriction,
 multiplicative on tensor products, additive on direct sums, and
 normalized. A \emph{price} is \(H(T)=D\log\varphi(T)\) for a scale
-\(D>0\), with \(H(0)=-\infty\). The diagonal tensor on a set \(A\) of
-sites, which shares one label with \(q\) values among the sites of \(A\),
-has price \(\delta(A)\log q\); the number \(\delta(A)\) is the
+\(D>0\), with \(H(0)=-\infty\). The diagonal tensor with \(q\) values on
+a set \(A\) of sites, in which every leg carries the same label, has
+price \(\delta(A)\log q\); the number \(\delta(A)\) is the
 \emph{diagonal rate} of \(A\). For two sites, \(d(a,b)=\delta(\{a,b\})\) is the \emph{wire
 distance}. A \emph{spectral space} is a metric space in which every
 finite set of positive diameter carries a price inducing the given
@@ -584,7 +513,8 @@ many legs sit at each.
 \subsection{Weighted prices}
 Let \(T\) have ordered bases on its legs, placed at \(x\), and give each
 basis letter \(v\) on leg \(i\) a real weight \(t_i(v)\). In the
-grouped power \(T^{\otimes h}\) a word has the sum of its letter weights.
+grouped power \(T^{\otimes h}\), the weight of a word is the sum of its
+letter weights.
 For a weight vector \(w\) let \([T^{\otimes h}]_w\) be the \emph{sector}
 obtained by projecting leg \(i\) onto the words of weight \(w_i\). The
 \emph{weighted price} \cite[Equation (11.1)]{hc} is
@@ -593,7 +523,8 @@ obtained by projecting leg \(i\) onto the words of weight \(w_i\). The
    \Bigl(H([T^{\otimes h}]_w;x)+\sum_iw_i\Bigr),
 \end{equation}
 where zero sectors are ignored; the supremum is also a limit. By
-\cite[Lemma 11.1]{hc}:
+\cite[Lemma 11.1]{hc}, each weighted price sublevel is Zariski closed,
+and we have the following rules.
 \begin{enumerate}
 \item[(W1)] A local map that preserves weight spaces does not increase
 the weighted price.
@@ -643,16 +574,13 @@ The input of column \(l\) has the basis of wedge monomials
 \(h=1\) the form \(\Omega_1(C)\) is, in these bases, the minor
 table~\eqref{eq:minor}.
 
-\section{The characteristic-two bound}\label{sec:two}
-This section proves Theorem~\ref{thm:two}. Let \(F\) have characteristic
-two and let \(K\supseteq F\) be uncountable and algebraically closed. If
-characteristic two admits ports, Proposition~\ref{prop:ports} gives the
-bound. For the remaining case we place each of the \(n\) bits \(x_i\)
-at its own site and put
+\section{Balanced cuts in characteristic two}\label{sec:two}
+Assume characteristic two does not admit ports. We first work with even
+\(n\ge4\) and place each vertex bit \(x_i\) at its own site. Put
 \[
  k=n/2,\qquad m=\log(2n),\qquad M=100m,
 \]
-with natural logarithms.
+with natural logarithms. Here \(K\) also contains the circuit's field.
 
 \subsection{Balanced cuts}
 A \emph{balanced cut} of \(n\) distinguished variables is a set
@@ -700,22 +628,22 @@ combined before \(g\) was expanded. Fixing ties and padding choices in advance a
 zero terms makes the list independent of the specialization.
 \end{proof}
 
-As in Section~\ref{sec:overview}, a list of cuts \emph{serves} a tensor
-on the distinguished bits if the tensor is a sum of products, one across
-each listed cut.
-
-\paragraph{The minor restriction.}
-Fix \(\zeta=1\) and a Boolean vector \(x=\one_I\). As a polynomial in
-\(Y\), the output of \(F_n\) equals the selected determinant when
-\(|I|=k\), and zero otherwise. Indeed, both sides are multilinear in
-\(Y\) and agree on every Boolean matrix. We can therefore substitute
-\emph{any} \(C\in K^{k\times n}\) into the first \(k\) rows and zero into
-the rest. The resulting value tensor on the \(n\) bits \(x\) is the minor
-table~\eqref{eq:minor} of \(C\). Evaluating Lemma~\ref{lem:cut} on the \(x\)-cube
-expresses every \(T_C\) as a sum of \(L\le s+1\) tables, each of which
-factors across its listed balanced cut. The cuts are fixed \emph{before}
-\(C\) is chosen. Thus a circuit for \(F_n\) with \(s\) wires gives one
-list of at most \(s+1\) balanced cuts that serves every minor table.
+\paragraph{The middle layer as a limit.}
+Apply Lemma~\ref{lem:cut} directly to an \(s\)-wire circuit for \(P_n\),
+distinguishing the vertex bits. Fix its list of \(L\le s+1\) cuts.
+Let \(w_{ij}=\lambda_j-\lambda_i\) for any distinct Vandermonde parameters.
+For \(t\ne0\), specialize \(y_{ij}=(t^2w_{ij})^{-1}\) and multiply the
+output by \(\prod_{i<j}t^2w_{ij}\). By~\eqref{eq:incidence-monomial},
+only the factors on edges inside the marked set \(I\) survive. Multiply
+the letter \(1\) on each vertex leg by \(t^{1-2k}\) and the whole tensor
+by \(t^{k^2}\). The entry at \(I\) becomes
+\begin{equation}\label{eq:middle-limit}
+ T(t)(\one_I)=t^{(|I|-k)^2}\prod_{i<j,\ i,j\in I} w_{ij},
+ \qquad 2\binom{|I|}{2}+(1-2k)|I|+k^2=(|I|-k)^2 .
+\end{equation}
+The rescalings preserve each cut product. The entries extend polynomially
+to \(t=0\), where \(T(0)=T_C\). Thus any closed price sublevel containing
+the sums of products across this list contains every \(T_C\) as well.
 
 \subsection{Two ingredients}
 Give the bit \(x_i\) a bias \(\theta_i\), that is, weight \(\theta_i\)
@@ -739,17 +667,18 @@ constants are absolute.
 \end{lemma}
 
 The cited theorem also bounds the distance between the two points of a
-cut, which is needed for cut summands of large rank. Our products are
-exact, so we do not use it.
+cut, which is needed for cut summands of large rank. Each of our
+summands is a single product across its cut, so we do not use that
+bound.
 
 \begin{lemma}[One bias per site]\label{lem:star}
 Let \(u_1,\ldots,u_n\) be unit centered sites of a priced cone over a
 field \(K\) of characteristic two, with \(n\) even. Draw independent
 biases \(\theta_i\) uniformly from the \(n\) midpoints
-\(\{-M+(2j-1)M/n:1\le j\le n\}\). With probability at least
-\(7/8\), some \(k\times n\) Vandermonde matrix \(C\) over \(K\) satisfies
+\(\{-M+(2j-1)M/n:1\le j\le n\}\). Over the \(k\times n\)
+Vandermonde matrices \(C\) over \(K\),
 \begin{equation}\label{eq:star}
- \price(T_C)\ \ge\ S(\theta)-C_6\,m^2 ,
+ \E_\theta\!\left[S(\theta)-\sup_C\price(T_C)\right]\le C_6 m^2 ,
 \end{equation}
 where \(C_6\) is an absolute constant.
 \end{lemma}
@@ -777,155 +706,93 @@ Since \((I,\xi_j)\) is independent of \(Z\) and \(\norm{X(I,\xi_j)}\le1\),
  \le 2+\epsilon\,\E\norm Z .
 \]
 This is the cross-term bound in \cite[Section 10.3]{hc}. Its squared-norm
-recurrence gives second moment \(O(n+n^2\epsilon^2)=O(n)\), and its
-simultaneous threshold-rank and integration estimates give one Vandermonde
-matrix per realization with expected exterior deficit \(O(M\log n)\).
-Markov's inequality gives deficit at most \(C_6m^2\) with probability
-at least \(7/8\). In characteristic two, sorting occupied inputs by copy
-introduces no signs, so \(\Omega_h(C)=T_C^{\otimes h}\). Each exterior
-degree sector is a local projection of its weight sector, giving
-\(\price(T_C)\ge\lamext(C;u,\theta)\) by~\eqref{eq:weighted}.
+recurrence gives second moment \(O(n+n^2\epsilon^2)=O(n)\). Its
+threshold-rank and integration estimates, applied simultaneously, then
+give one Vandermonde matrix per realization with expected exterior
+deficit \(O(M\log n)\).
+In characteristic two, sorting occupied inputs by copy introduces no
+signs, so \(\Omega_h(C)=T_C^{\otimes h}\). Each exterior degree sector
+is a local projection of its weight sector. Hence
+\(\price(T_C)\ge\lamext(C;u,\theta)\) by~\eqref{eq:weighted}, which
+gives~\eqref{eq:star} after averaging.
 \end{proof}
 
-\subsection{The cut bound}
+\subsection{Averaging the transport cost}
 
-\begin{proposition}[Few cuts cannot serve every minor table]\label{prop:cuts}
-Suppose characteristic two does not admit ports. If a fixed list of \(L\)
-balanced cuts serves every minor table \(T_C\) on \(n\) bits, then
-\(\log(2L)>n^{1/3}\) for all sufficiently large even \(n\).
+\begin{proposition}\label{prop:cuts}
+Suppose characteristic two does not admit ports. An SML circuit for
+\(P_n\) has \(\log s=\Omega(\sqrt n/(\log n)^{5/4})\).
 \end{proposition}
-
 \begin{proof}
-Suppose \(q=\log(2L)\le n^{1/3}\). Apply Lemma~\ref{lem:lamp} and pass to
-the priced cone. Write \(Z_{\ell i}=Z_{\ell,c_\ell(i)}\) for the supplier
-of bit \(i\) on cut \(\ell\), and \(a_{\ell i}=\ip{u_i}{Z_{\ell i}}\).
-For some \(R\) with \(R^2=O(m+q)\),
+Fix the circuit's list of \(L\le s+1\) cuts and put \(q=\log(2L)\).
+Lemma~\ref{lem:lamp} supplies unit sites \(u_i\) and, on cut \(\ell\),
+a supplier \(Z_{\ell i}\) common to all bits on each side. Pass to the
+priced cone. With \(R^2=C(m+q)\) for a sufficiently large constant \(C\),
 \[
- |a_{\ell i}|\le\norm{Z_{\ell i}}\le R,\qquad
- \sum_i a_{\ell i}\ge c n/\sqrt m .
+ \norm{Z_{\ell i}}\le R,\qquad
+ \sum_i\ip{u_i}{Z_{\ell i}}\ge cn/\sqrt m .
 \]
-
-Draw the independent biases of Lemma~\ref{lem:star} and put
-\(\varphi(t)=\partial_r A(1,t)\). This binary entropy lies in
-\([0,\log 2]\) and is bounded below on \([-1,1]\). A fraction
-\(\Omega(1/M)=\Omega(1/m)\) of the midpoints lie in that interval.
-Thus the weighted score \(D_\ell=\sum_i a_{\ell i}\varphi(\theta_i)\)
-has mean \((\E\varphi(\theta_1))\sum_i a_{\ell i}\ge 2b\), where
-\(b=c_1 n/m^{3/2}\) for an absolute \(c_1>0\). Each summand has range
-of length at most \(R\log 2\). Hoeffding's inequality and a union bound give
+Move the suppliers to \(\tau Z_{\ell i}\) and put
+\(r_{\ell i}=d(u_i,\tau Z_{\ell i})\), with \(\tau R\le 1/2\).
+A cut product has ordinary price at most zero at its two suppliers.
+Transport (W3), the sum rule (W2) and~\eqref{eq:diag} therefore put
+every sum of one product per listed cut in the sublevel
 \[
- \Pr\{\min_\ell D_\ell<b\}
- \le L\exp\!\left(-\Omega\!\left(\frac{b^2}{nR^2}\right)\right)
- \le \exp\!\left(n^{1/3}-\Omega(n^{2/3}/m^3)\right)=o(1).
+ \price\le\max_\ell\sum_i A(r_{\ell i},\theta_i)+O(\sqrt m\,q).
 \]
-Since Lemma~\ref{lem:star} succeeds with probability at least \(7/8\),
-fix biases with \(D_\ell\ge b\) for every cut and a matrix \(C\) with
-\(\price(T_C)\ge S(\theta)-C_6m^2\).
+By~\eqref{eq:middle-limit} this also bounds every Vandermonde table.
 
-Set \(\tau=n^{-1/2}\). Supply each side of cut \(\ell\) from its point
-\(\tau Z_{\ell,v}\). A cut product \(V_\ell\) has ordinary price at most
-zero there by (P1). Since \(\tau R=o(1)\), the cone law~\eqref{eq:conelaw}
-gives the transport distances
-\begin{equation}\label{eq:two-distance}
- r_{\ell i}=d(u_i,\tau Z_{\ell i})
-     =1-\tau a_{\ell i}+O(\tau^2R^2).
+To average the right side, write \(\Delta(r,t)=A(r,t)-A(1,t)\) and
+\(\kappa=\int_0^\infty\log(1+e^{-v})\,dv>0\). For a continuous
+uniform bias \(T\) on \([-M,M]\), symmetry and a change of variable give
+\begin{equation}\label{eq:quadratic-average}
+ \E A(r,T)=\frac M4+\frac{r^2}{M}
+       \int_0^{M/r}\log(1+e^{-v})\,dv .
 \end{equation}
-On \(1/2\le r\le2\), the first two \(r\)-derivatives of \(A(r,t)\)
-are bounded uniformly in \(t\). Indeed the first is an entropy and the
-second is \(z^2e^z/(r(1+e^z)^2)\), where \(z=t/r\).
-The transport rule (W3) and Taylor's formula now give
+For \(1/2\le r\le3/2\), extending the integral to infinity costs
+\(O(e^{-M/2}/M)\). Also \(0\le\partial_r A\le\log 2\), so
+\(\Delta\) has constant sign in \(t\) and
+\(|\Delta|\le(\log 2)|r-1|\). Integrating its absolute value over
+the full half-line thus gives
+\(\E|\Delta(r,T)|\le\kappa|r^2-1|/M\).
+Using \(e^x\le1+x+O(x^2)\) for \(|x|\le1\) and
+\(\E\Delta^2\le(\log 2)|r-1|\,\E|\Delta|\) yields
 \[
- \price(V_\ell)\le\sum_i A(r_{\ell i},\theta_i)
-       \le S(\theta)-\tau D_\ell+O(n\tau^2R^2).
+ \log\E e^{\Delta(r,\theta_i)}
+ \le \frac{\kappa(r^2-1)+O((r-1)^2+e^{-M/2})}{M}
+       +O(M/n).
 \]
-The list serves \(T_C\). Summing its \(L\) cut products costs
-\(O(\sqrt m\,q)\) by (W2) and~\eqref{eq:diag}. Comparing with the
-lower bound on \(\price(T_C)\) gives
+The last term accounts for rounding \(T\) to its nearest midpoint:
+\(e^{\Delta(r,t)}\) is uniformly Lipschitz in \(t\) and bounded away
+from zero, since \(0\le\partial_t A\le1\) and \(|\Delta|\le1\).
+
+The cone law gives
+\(r_{\ell i}^2-1=-2\tau\ip{u_i}{Z_{\ell i}}+\tau^2\norm{Z_{\ell i}}^2\),
+and \(|r_{\ell i}-1|\le\tau R\). Write
+\(X_\ell=\sum_i\Delta(r_{\ell i},\theta_i)\).
+Independence of the biases gives, for every cut,
 \[
- \frac{c_1\sqrt n}{m^{3/2}}=\tau b
-   \le C_6m^2+O(n\tau^2R^2+\sqrt m\,q)
-   =O(m^2+n^{1/3}\sqrt m).
+ \log\E e^{X_\ell}
+ \le -\frac{2\kappa c\,\tau n}{M\sqrt m}
+       +O\!\left(\frac{n\tau^2 R^2}{M}+M\right).
 \]
-This is impossible for large \(n\), since \(m=\log(2n)\).
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:two}]
-An \(s\)-wire circuit for \(F_n\) supplies a list of at most \(s+1\)
-balanced cuts serving every minor table by Lemma~\ref{lem:cut} and the
-minor restriction. If characteristic two does not admit ports,
-Proposition~\ref{prop:cuts} gives \(\log s=\Omega(n^{1/3})
-=\Omega(N^{1/6})\), so any fixed \(0<\delta<1/6\) works in this case.
-If characteristic two admits ports, Proposition~\ref{prop:ports} gives
-the bound for any fixed \(0<\delta<\varepsilon/2\).
-\end{proof}
-
-\subsection{The two Boolean corollaries}\label{sec:sim}
-Over \(\F_2\), the following simulations take a d-D with \(s\) wires or
-a read-once parity branching program with \(s\) edges to an SML circuit
-with \(O(s+1)\) wires.
-
-\begin{proof}[Proof of Corollary~\ref{cor:dd}]
-In a d-D, the inputs to an AND have pairwise disjoint scopes. The inputs to
-an OR are mutually exclusive on every Boolean assignment \cite[Definition 3]{dd}.
-Binarizing a gate preserves both properties and increases the total wire
-count by at most a constant factor. Replace the three Boolean operations by
+Choose \(\tau=c_0/(\sqrt m\,R^2)\) with \(c_0>0\) small enough to
+absorb the quadratic term. Jensen's inequality gives
+\(\E\max_\ell X_\ell\le\log\sum_\ell\E e^{X_\ell}\).
+Comparing the resulting upper price with~\eqref{eq:star} yields
 \[
- u\mathbin{\mathrm{AND}}v\longmapsto uv,\qquad
- u\mathbin{\mathrm{OR}}v\longmapsto u+v,\qquad
- \mathrm{NOT}\,u\longmapsto 1-u .
+ \frac{c' n}{m^2(m+q)}\le O(m^2+\sqrt m\,q).
 \]
-At an OR, mutual exclusion makes the sum equal to the Boolean output. At an
-AND, disjointness makes the multiplication syntactically multilinear.
-An internal NOT introduces only a scalar and a subtraction. The translation
-keeps every shared gate shared. By induction, every gate computes a
-multilinear polynomial that agrees with the gate's Boolean value on the cube,
-so the output is the multilinear representative of the computed function. A
-d-D with \(s\) wires for \(f_n\) thus yields a syntactically multilinear
-circuit over \(\F_2\) with \(O(s+1)\) wires for \(F_n\), and
-Theorem~\ref{thm:two} gives the bound.
-\end{proof}
-
-\paragraph{Branching programs.}
-A \emph{syntactic read-once algebraic branching program} over \(F\) is an
-acyclic directed multigraph with a source \(r\) and a sink \(t\). Every
-edge is labeled by a constant of \(F\) or by a polynomial in a single
-input variable, which the edge is said to \emph{test}. Each variable is
-tested at most once on each directed source--sink path. The program
-computes the sum, over source--sink paths, of the products of the labels.
-It \emph{agrees with} a Boolean function if this sum equals the value of
-the function at every point of the Boolean cube. Its size is the number
-of edges. A \emph{read-once parity branching program}
-\cite[Definition 1.1]{volk} is the case \(F=\F_2\) with labels \(z\),
-\(1+z\) and constants: on a Boolean input its output is the parity of the
-number of source--sink paths whose labels are all true.
-
-\begin{proof}[Proof of Corollaries~\ref{cor:bp} and~\ref{cor:abp}]
-The simulation follows \cite[Claim 2.6]{volk}. Reduce every label modulo
-\(z^2-z\) in its variable \(z\). It becomes affine, and its values on the
-cube are unchanged. Discard vertices and edges outside source--sink
-paths. Write \(\ell_e\) for the resulting edge polynomial. In topological
-order compute the prefix path sums
-\[
-       H_r=1,\qquad H_v=\sum_{e=(u,v)} H_u\,\ell_e\quad(v\ne r).
-\]
-The scope of \(H_u\) lies in the set of variables tested on source--\(u\)
-paths. If \(e\) tests \(z\) and some source--\(u\) path also tests \(z\),
-then that path followed by \(e\) and any \(v\)--\(t\) path tests \(z\)
-twice, a contradiction. Thus the multiplication by \(\ell_e\) has disjoint input
-scopes, even when prefixes merge after different query orders. The circuit
-computes each \(H_u\) once. Computing the affine labels and binarizing the
-sums uses \(O(s+1)\) wires in total for \(s\) graph edges. The polynomial
-\(H_t\) is multilinear and agrees on the cube with the function that the
-program computes, so it is the multilinear representative of that
-function over \(F\). Theorem~\ref{thm:two} gives
-Corollary~\ref{cor:bp}, and Theorem~\ref{thm:all} gives
-Corollary~\ref{cor:abp}.
+For large \(n\), \(q\le m^{3/2}\) would bound \(n\) by a polynomial
+in \(m\). Hence \(q>m^{3/2}\), and the display gives
+\(n=O(m^{5/2}q^2)\). Since \(L\le s+1\), this proves the proposition
+for even \(n\). For odd \(n\), restrict to \(P_{n-1}\).
+As \(N=\Theta(n^2)\), this also proves~\eqref{eq:two-quant}.
 \end{proof}
 
 \section{Exterior prices for grouped columns}\label{sec:exterior}
 The proof in arbitrary characteristic places several columns at each
-site. Each column has its own bias, and the columns at a site share one
-parity word in the comparison with the exterior value.
+site. Each column has its own bias.
 
 \begin{theorem}[Exterior near-star estimate {\cite[Theorem 8.1]{hc}}]
 \label{thm:star}
@@ -944,7 +811,7 @@ with
 where \(C_0\) is an absolute constant.
 \end{theorem}
 
-In \cite{hc} the error term is stated with the total number of columns
+In \cite{hc} the error term is stated in terms of the total number of columns
 and the number of columns per site, which are \(n_0\) and \(a\) here.
 The theorem holds for any listing of the columns, since reordering the
 inputs changes each sector by a sign \cite[Section 8.1]{hc}; we list them
@@ -1025,66 +892,11 @@ In characteristic two all signs are \(1\), so the degree projections on
 \(W\) alone give \(\Omega_{h,p}(C)\) at zero additional cost.
 \end{proof}
 
-\section{Realization and the dictionary}\label{sec:circuit}
-This section and the next two prove Theorem~\ref{thm:all}. Here we turn a
-circuit for \(F^*_n\) into a decomposition of every minor table as a sum
-of products of factors with small scopes.
-
-\subsection{Realizing the minor tables}\label{sec:realize}
-
-\begin{lemma}[Realization]\label{lem:realize}
-Let \(F\subseteq K\) be fields, and suppose an SML circuit over \(F\) with
-\(s\) wires computes \(F^*_n\). Let \(n_0\le n\) be even, put
-\(k_0=n_0/2\), and let \(R=K[y_{il}:1\le i\le k_0,\ 1\le l\le n_0]\).
-There is a binary SML circuit over the coefficient ring \(R\), with
-distinguished variables \(x_1,\ldots,x_{n_0}\) and at most
-\(r_n(s+4)\) wires, that computes a polynomial \(G\in R[x]\) with
-\[
- G(x)=\begin{cases}\det\,(y_{il})_{i\le k_0,\ l\in I(x)},&|I(x)|=k_0,\\
- 0,&\text{otherwise,}\end{cases}
- \qquad x\in\{0,1\}^{n_0}.
-\]
-Consequently, for every \(C\in K^{k_0\times n_0}\), the substitution
-\(y\mapsto C\) turns this circuit into an SML circuit over \(K\) whose
-value tensor is the minor table \(T_C\).
-\end{lemma}
-
-\begin{proof}
-For \(0\le j<r=r_n\) pin \(\zeta=1\) and the digit index to \(j\). The
-resulting circuit computes the multilinear representative \(G_j(x,Y)\) of
-\((x,Y)\mapsto b_j(D(x,Y))\). Let \(w_j=2^j\) for \(j<r-1\) and
-\(w_{r-1}=-2^{r-1}\), as elements of \(F\), and form
-\(\sum_jw_jG_j\) with \(r\) scalar multiplications and \(r-1\) additions.
-A scalar has empty scope, so the circuit is SML and has at most \(r(s+4)\)
-wires. By~\eqref{eq:twos} it takes the value \(D(x,Y)\), reduced to
-\(F\), at every Boolean point \((x,Y)\).
-
-Fix a Boolean \(x\). As polynomials in the entries of \(Y\), both
-\(\sum_jw_jG_j(x,Y)\) and \(D(x,Y)\) are multilinear, and they agree on
-Boolean matrices. Hence they are equal. We may therefore substitute
-arbitrary scalars for the entries of \(Y\), including elements of a
-larger ring.
-Substitute
-\[
- Y_{[k],[n]}=\begin{pmatrix}(y_{il})&0&0\\0&\mathrm{Id}_{k-k_0}&0\end{pmatrix},
- \qquad Y_{il}=0\ \ (i>k),
-\]
-where the blocks have \(n_0\), \(k-k_0\) and \(k-k_0\) columns, and pin
-\(x_l=1\) for \(n_0<l\le n_0+k-k_0\) and \(x_l=0\) for
-\(l>n_0+k-k_0\). The entries of \(Y\) and the pinned bits are now
-constants of \(R\), and the scopes in the remaining variables
-\(x_1,\ldots,x_{n_0}\) are subsets of the old scopes, so the circuit is
-SML over \(R\). For Boolean \(x'=(x_1,\ldots,x_{n_0})\) the selected
-columns are \(I(x')\) together with the \(k-k_0\) columns of the identity
-block. Their number is \(k\) exactly when \(|I(x')|=k_0\), and then the
-selected \(k\times k\) matrix is block diagonal with determinant
-\(\det(y_{il})_{i\le k_0,l\in I(x')}\). The last statement follows by
-applying the ring homomorphism \(y\mapsto C\).
-\end{proof}
-
-In characteristic two only the digit \(j=0\) has a nonzero weight, and
-the lemma reduces to the minor restriction used in
-Section~\ref{sec:two}.
+\section{A dictionary for the Vandermonde tables}\label{sec:circuit}
+Lemma~\ref{lem:realize} supplies one circuit over a coefficient ring
+whose specializations have all the required value tensors. We now
+decompose that circuit before choosing a specialization. This order
+fixes the list of factor scopes before the geometric placement.
 
 \subsection{Small factors from a fixed dictionary}\label{sec:dict}
 Let \(R\) be a commutative ring, and consider a binary SML circuit over
@@ -1117,7 +929,7 @@ circuit as a labeled graph. In particular, for every ring homomorphism
 \end{lemma}
 
 \begin{proof}
-Apply the balancing theorem of Kumar, Oliveira and Saptharishi
+Apply the balancing theorem of Kumar, Oliveira, and Saptharishi
 \cite[Theorem 20]{kos}, with subtraction implemented by a scalar
 \(-1\). The balanced SML circuit has \(S^{O(1)}\) gates. In the proof
 of \cite[Lemma 21]{kos}, take individual degree one and stop the expansion
@@ -1147,18 +959,16 @@ and scope \(\{i\}\) for every \(i\in[\nu]\), using it in each product
 that omits \(i\). This gives the claimed partitions and counts.
 \end{proof}
 
-\paragraph{The decomposition of the minor tables.}
-Combine Lemmas~\ref{lem:realize} and~\ref{lem:dict}. Let an SML circuit
-with \(s\) wires compute \(F^*_n\) over \(F\subseteq K\), let
-\(n_0\le n\) be even, \(k_0=n_0/2\) and \(1\le t\le n_0\). Write
-\[
- q=\log(2+s+n),
-\]
-with the natural logarithm. The circuit of Lemma~\ref{lem:realize} has
-\(S\le r_n(s+4)\) wires and \(r_n=O(n\log n)\), so
-\(\log S=O(q)\). Evaluating~\eqref{eq:dict} on the cube after the
-substitution \(y\mapsto C\) gives, for \emph{every}
-\(C\in K^{k_0\times n_0}\),
+\paragraph{The decomposition of the Vandermonde tables.}
+Suppose an SML circuit with \(s\) wires computes \(P_n\) over
+\(F\subseteq K\). Let \(4\le n_0\le n\) be even and \(1\le t\le n_0\).
+Apply Lemma~\ref{lem:dict} to the circuit of Lemma~\ref{lem:realize}
+at \(\nu=n_0\). Its size \(S=O(n_0^2(s+1))\) satisfies
+\(\log S=O(q)\), where \(q=\log(2+s+n)\).
+Each Vandermonde matrix \(C\) defines a homomorphism from the coefficient
+ring to \(K\) by the substitutions in Lemma~\ref{lem:realize}.
+Specializing~\eqref{eq:dict} and evaluating on the Boolean cube gives
+
 \begin{equation}\label{eq:decomp}
  T_C=\sum_{\ell=1}^LV_{\ell,C},\qquad
  V_{\ell,C}(x)=c_\ell(C)\prod_{f\in\cP_\ell}P_f^{C}(x_{A_f}),
@@ -1224,8 +1034,10 @@ Since \(m\le Q\), the right side lies in \([0,1)\), and
 
 The rest of the section proves Theorem~\ref{thm:cert}. We encode a site as
 the increment of one lamp of a lamp graph, as in \cite[Section 7]{hc}.
-In \cite{hc} the report on a word is assembled by hashing the sides of
-balanced cuts; here the report is simply a label \(f\), and incrementing
+Each state of the graph carries a \emph{report}
+(Section~\ref{sec:graph}). In \cite{hc} the report is assembled by
+hashing the sides of balanced cuts; here it is simply a label \(f\), and
+incrementing
 a lamp by an element of \(S_f\) is cheap while the report is \(f\).
 
 \subsection{Tools}
@@ -1248,9 +1060,9 @@ let \(V^{(r)}\) be \(V\) with coordinate \(r\) replaced by \(V'_r\). For
 every map \(T\) into a Hadamard space,
 \(\E\,d(T(V),T(V'))^2\le\sum_r\E\,d(T(V),T(V^{(r)}))^2\).
 \item[(E3)] \emph{Metric projections and barycenters} \cite{bh,sturm}.
-In a Hadamard space each nonempty closed convex set \(K\) has a unique
+In a Hadamard space each nonempty closed convex set \(\Gamma\) has a unique
 nearest point \(v\) to any \(w\), with
-\(d(w,p)^2\ge d(w,v)^2+d(v,p)^2\) for \(p\in K\).
+\(d(w,p)^2\ge d(w,v)^2+d(v,p)^2\) for \(p\in\Gamma\).
 A finite family of points has a unique barycenter minimizing the mean
 squared distance. It lies in every closed ball containing the family.
 \item[(E4)] \emph{Tangent cones} \cite[Section 7.4]{hc}, \cite{bh}. For
@@ -1382,8 +1194,9 @@ The graph is enormous, but it is only a device in the existence proof.
 
 \subsection{Common suppliers by projection}
 Write \(\cD_i=\{f\in\cD:i\in S_f\}\). A cheap move with increment \(i\)
-is available at every report in \(\cD_i\). We use this fact on their
-closed convex hull to obtain one supplier per report.
+is available at every report in \(\cD_i\). We apply this fact to the
+closed convex hull of the corresponding report points to obtain one
+supplier per report.
 
 \begin{lemma}[Common suppliers]\label{lem:common}
 Set \(\Lambda=\lceil64/c_P\rceil\) and \(c_1=c_P/8\).
@@ -1404,16 +1217,16 @@ Work in the finite product \(X^G\) with metric
 product and rescaling closure. Each report gives a point
 \(p_f=(z(g,f))_{g\in G}\). The report moves put all these points in the
 closed ball \(B\) about \(p_{f_0}\) of radius \(\rho=\sqrt{Q_0+2}\).
-For each \(i\), let \(K_i\subseteq B\) be the closed convex hull of
+For each \(i\), let \(\Gamma_i\subseteq B\) be the closed convex hull of
 \(\{p_f:f\in\cD_i\}\), a nonempty set.
 
-Choose \(o\in B\) minimizing \(E(w)=d^{-1}\sum_i D(w,K_i)^2\) on \(B\).
-Indeed \(E\) is continuous and convex by convexity of distance in a
+Choose \(o\in B\) minimizing \(E(w)=d^{-1}\sum_i D(w,\Gamma_i)^2\) on \(B\).
+A minimizer exists: \(E\) is continuous, and convex by convexity of distance in a
 Hadamard space. Its near-minimum sublevels in \(B\) are bounded, closed
 and convex. As the levels decrease to the infimum, the projections of a
 fixed point onto these sets are Cauchy by (E3). Their limit belongs to
 every sublevel. Write \(v_i\) for the projection of \(o\)
-onto \(K_i\), and set \(\sigma^2=E(o)\). The barycenter \(b\) of the
+onto \(\Gamma_i\), and set \(\sigma^2=E(o)\). The barycenter \(b\) of the
 \(v_i\) lies in \(B\), and
 \[
  E(o)\le E(b)\le d^{-1}\sum_i D(b,v_i)^2
@@ -1436,7 +1249,7 @@ resamples that lamp independently. Applying (E2) to \(g\mapsto o(g)\)
 therefore gives \(\E_{r,i}D(o,T_{r,i}o)^2\ge c_1m_0\).
 For \(f\in\cD_i\), cheap moves give
 \(D(p_f,T_{r,i}p_f)\le\sqrt{c_{\rm chp}}\). The displacement of an
-isometry is convex and continuous, so the same holds for \(v_i\in K_i\).
+isometry is convex and continuous, so the same bound holds for \(v_i\in \Gamma_i\).
 The triangle inequality through \(v_i,T_{r,i}v_i\) gives
 \[
  \sqrt{c_1m_0}\le
@@ -1448,7 +1261,7 @@ In particular \(\sigma\ge c_2\sqrt{m_0}\).
 In the tangent cone at \(o\) take \(U_i=\log_o(v_i)/\sigma\) and
 \(Z_f=\log_o(p_f)\). By (E4) the cone belongs to \(\cM\), the \(U_i\)
 are centered, and \(\sum_i\norm{U_i}^2=d\). Also
-\(\norm{Z_f}\le2\rho\). For every \(f\in\cD_i\), projection onto \(K_i\)
+\(\norm{Z_f}\le2\rho\). For every \(f\in\cD_i\), projection onto \(\Gamma_i\)
 gives \(D(o,p_f)^2\ge D(o,v_i)^2+D(v_i,p_f)^2\). Contraction of
 \(\log_o\) thus gives
 \(\ip{U_i}{Z_f}\ge D(o,v_i)^2/\sigma\) for every such \(f\).
@@ -1504,11 +1317,11 @@ Therefore
 \]
 by~\eqref{eq:minsum}. This proves~\eqref{eq:cert}. \qed
 
-\section{Proof of Theorem~\ref{thm:all}}\label{sec:proof-all}
+\section{The price comparison in all characteristics}\label{sec:proof-all}
 
 \paragraph{If the characteristic admits ports.}
 Proposition~\ref{prop:ports} gives the bound, with any
-\(\delta_\chi<\varepsilon/2\).
+\(0<\delta_\chi<\varepsilon/4\).
 
 \paragraph{If the characteristic does not admit ports.}
 Fix a rational \(\alpha\) with
@@ -1517,7 +1330,7 @@ Fix a rational \(\alpha\) with
 \]
 where \(c_*\) is the absolute constant of Theorem~\ref{thm:cert}. From here on
 logarithms are natural. For a
-large even \(n\) let \(d\) be the largest even integer with
+large \(n\) let \(d\) be the largest even integer with
 \(d\lceil d^{\alpha/2}\rceil\le n\), and put
 \[
  a=\lceil d^{\alpha/2}\rceil,\qquad n_0=da,\qquad k_0=n_0/2,\qquad
@@ -1525,7 +1338,7 @@ large even \(n\) let \(d\) be the largest even integer with
 \]
 Then \(n_0\le n<2n_0\) for large \(n\), and \(N\le20\,d^{2+\alpha}\). Let \(F\) have characteristic \(\chi\),
 let \(K\supseteq F\) be uncountable and algebraically closed, and suppose
-an SML circuit over \(F\) with \(s\) wires computes \(F^*_n\). Assume
+an SML circuit over \(F\) with \(s\) wires computes \(P_n\). Assume
 \begin{equation}\label{eq:assume}
  s\le\exp(d^{\alpha/3}).
 \end{equation}
@@ -1534,7 +1347,7 @@ We derive a contradiction for large \(d\). Let \(q=\log(2+s+n)\); then
 
 \paragraph{The decomposition and the sites.}
 Section~\ref{sec:dict} provides the decomposition~\eqref{eq:decomp} of
-\(T_C\) for every \(C\in K^{k_0\times n_0}\), with the
+\(T_C\) for every Vandermonde matrix \(C\in K^{k_0\times n_0}\), with the
 counts~\eqref{eq:counts}. Identify the \(n_0\) distinguished bits with the
 \emph{slots} \((i,j)\), \(i\in[d]\), \(j\in[a]\), in lexicographic order.
 This grouping into \(d\) \emph{sites} serves only to place the legs; the
@@ -1626,13 +1439,78 @@ This is~\eqref{eq:all-quant}, and any
 \(\delta_\chi<\alpha/(6+3\alpha)\) works in this case.
 
 \paragraph{Conclusion.}
-Whether \(\chi\) admits ports is a fixed fact independent of \(n\), and
-each case applies to every sufficiently large even \(n\). This proves
-Theorem~\ref{thm:all}, relative to the statements imported from
-\cite{hc}. The constant \(\alpha\) is absolute because \(c_*\) is, so
-the exponent in~\eqref{eq:all-quant} is the same for all characteristics
-without ports. The exponent in a characteristic with ports may depend on
-the characteristic.
+Proposition~\ref{prop:ports} proves the main bound in characteristics
+with ports. The comparison above proves it and~\eqref{eq:all-quant}
+for every characteristic without ports. In characteristic two without
+ports, Proposition~\ref{prop:cuts} gives
+\eqref{eq:two-quant}. This proves Theorem~\ref{thm:main} using the
+statements imported from \cite{hc}. The constant \(\alpha\) is absolute
+because \(c_*\) in Theorem~\ref{thm:cert} is absolute.
+
+\section{Simulations of other models}\label{sec:models}
+\subsection{Decomposable circuits and read-once programs}\label{sec:sim}
+The simulations apply in both cases of the ports dichotomy.
+Over \(\F_2\), they convert a d-D with \(s\) wires or
+a read-once parity branching program with \(s\) edges into an SML
+circuit with \(O(s+1)\) wires.
+
+\begin{proof}[Proof of Corollary~\ref{cor:dd}]
+In a d-D, the inputs to an AND have pairwise disjoint scopes, and no
+Boolean assignment satisfies two inputs of the same OR
+\cite[Definition 3]{dd}.
+Binarizing a gate preserves both properties and increases the total wire
+count by at most a constant factor. Replace the three Boolean operations by
+\[
+ u\mathbin{\mathrm{AND}}v\longmapsto uv,\qquad
+ u\mathbin{\mathrm{OR}}v\longmapsto u+v,\qquad
+ \mathrm{NOT}\,u\longmapsto 1-u .
+\]
+At an OR, mutual exclusion makes the sum equal to the Boolean output. At an
+AND, disjointness makes the multiplication syntactically multilinear.
+An internal NOT introduces only a scalar and a subtraction. The translation
+keeps every shared gate shared. By induction, every gate computes a
+multilinear polynomial that agrees with the gate's Boolean value on the cube,
+so the output is the multilinear representative of the computed function. A
+d-D with \(s\) wires for \(H_n\) thus yields a syntactically multilinear
+circuit over \(\F_2\) with \(O(s+1)\) wires for \(P_n\), and
+Theorem~\ref{thm:main} gives the bound.
+\end{proof}
+
+\paragraph{Branching programs.}
+A \emph{syntactic read-once algebraic branching program} over \(F\) is an
+acyclic directed multigraph with a source \(r\) and a sink \(t\). Every
+edge is labeled by a constant of \(F\) or by a polynomial in a single
+input variable, which the edge is said to \emph{test}. Each variable is
+tested at most once on each directed source--sink path. The program
+computes the sum, over source--sink paths, of the products of the labels.
+It \emph{agrees with} a Boolean function if this sum equals the value of
+the function at every point of the Boolean cube. Its size is the number
+of edges. A \emph{read-once parity branching program}
+\cite[Definition 1.1]{volk} is the case \(F=\F_2\) with labels \(z\),
+\(1+z\) and constants: on a Boolean input its output is the parity of the
+number of source--sink paths whose labels are all true.
+
+\begin{proof}[Proof of Corollaries~\ref{cor:bp} and~\ref{cor:abp}]
+The simulation follows \cite[Claim 2.6]{volk}. Reduce every label modulo
+\(z^2-z\) in its variable \(z\). It becomes affine, and its values on the
+cube are unchanged. Discard vertices and edges outside source--sink
+paths. Write \(\ell_e\) for the resulting edge polynomial. In topological
+order compute the prefix path sums
+\[
+       H_r=1,\qquad H_v=\sum_{e=(u,v)} H_u\,\ell_e\quad(v\ne r).
+\]
+The scope of \(H_u\) lies in the set of variables tested on source--\(u\)
+paths. If \(e\) tests \(z\) and some source--\(u\) path also tests \(z\),
+then that path followed by \(e\) and any \(v\)--\(t\) path tests \(z\)
+twice, a contradiction. Thus the multiplication by \(\ell_e\) has disjoint input
+scopes, even when prefixes merge after different query orders. The circuit
+computes each \(H_u\) once. Computing the affine labels and binarizing the
+sums uses \(O(s+1)\) wires in total for \(s\) graph edges. The polynomial
+\(H_t\) is multilinear and agrees on the cube with the function that the
+program computes, so it is the multilinear representative of that
+function over \(F\). Theorem~\ref{thm:main} gives both corollaries,
+using \(F=\F_2\) for the parity program.
+\end{proof}
 
 \subsection{Probabilistic circuits}\label{sec:prob-sim}
 A \emph{probabilistic circuit} over Boolean variables is a directed
@@ -1653,55 +1531,53 @@ additions, and each product by binary multiplications. Decomposability
 makes every multiplication syntactically multilinear, and shared units
 stay shared. A circuit with \(s\) edges thus yields a syntactically
 multilinear circuit over \(\mathbb R\) with \(O(s+1)\) wires. Its output
-is a multilinear polynomial that agrees with \(c\,f^*_n\) on the cube,
-for some real \(c\ne0\), so it equals \(c\,F^*_n\). Multiplying by
-\(1/c\) and applying Theorem~\ref{thm:all} with \(\chi=0\) gives the
+is a multilinear polynomial that agrees with \(c\,H_n\) on the cube,
+for some real \(c\ne0\), so it equals \(c\,P_n\). Multiplying by
+\(1/c\) and applying Theorem~\ref{thm:main} with \(\chi=0\) gives the
 bound.
 \end{proof}
 
 \section{The single-cycle predicate}\label{sec:cycle-only}
 
 \begin{proof}[Proof of Corollary~\ref{cor:cycle}]
-We realize the multilinear representative \(F_n^*\) as a projection of
-\(\HC_m\) in which each variable labels a single arc. Write
-\(X_1,\ldots,X_N\) for the inputs of \(f_n^*\), and \(X^A=\prod_{i\in A}X_i\).
-Over every field, Boolean interpolation gives
+We first project a Hamiltonian-cycle polynomial to \(P_n\), using
+each input variable on just one arc. Write \(x^A=\prod_{i\in A}x_i\).
+Interpolating~\eqref{eq:incidence-monomial} in the vertex bits and
+expanding the negative literals gives
 \[
- F_n^*(X)
- =\sum_{A:\,f_n^*(\one_A)=1} X^A\prod_{i\notin A}(1-X_i)
- =\sum_{\substack{A,B\subseteq[N],\ A\cap B=\varnothing\\
-                   f_n^*(\one_A)=1}}(-1)^{|B|} X^{A\cup B}.
+ P_n(x,y)=
+ \sum_{\substack{I,J\subseteq[n]\\I\cap J=\varnothing}}
+ (-1)^{|J|}\,x^{I\cup J}
+       \prod_{e\in E_n\setminus\binom I2} y_e .
 \]
-A Boolean verifier guesses the two indicator vectors, checks the two
-conditions in the last sum, and lists the bit \(\one\{i\in A\cup B\}\)
-with weight \(X_i\) once for each \(i\). One further listed bit, the
-parity of \(|B|\), has weight \(-1\). Its weighted sum is \(F_n^*\).
-The verifier has polynomial size in \(n\) because \(f_n^*\) is
-polynomial-time computable. By \cite[Lemma 3.4]{hc}, its weighted sum
-is a projection of the directed Hamiltonian-cycle polynomial of order
-at most \(A_0n^b\), for absolute constants \(A_0,b\ge1\). Every
-variable labels one arc. Splitting a vertex into a forced directed
-path with unit internal arc weights pads the projection to any larger
-order \(m\) and preserves this property.
+A Boolean verifier guesses \(I,J\) and checks disjointness. For each
+vertex \(i\) it has a bit recording \(i\in I\cup J\), weighted \(x_i\);
+for each edge \(e\), a bit recording \(e\notin\binom I2\), weighted
+\(y_e\); and one bit for the parity of \(|J|\), weighted \(-1\). Its weighted sum is \(P_n\) over every
+field. The guesses, bounded-fan-in gates, wires and listed bits have
+total size \(O(N)\). By \cite[Lemma 3.4]{hc}, this gives a projection
+of \(\HC_m\) at order at most \(A_0 N\) for an absolute \(A_0\),
+in which each variable labels a single arc. Splitting a vertex into a
+forced directed path with unit internal arc weights pads the projection
+to any larger order and preserves that property.
 
-Now suppose an SML circuit with \(s\) wires computes the multilinear
-representative of \(B_m\). Its degree-\(m\) component is \(\HC_m\) by
-Section~\ref{sec:cycle}. Keep the homogeneous components of degrees
-\(0,\ldots,m\) at each gate, using convolution at products. This costs
-\(O((m+1)^2(s+1))\) wires. Each component uses a subset of its original
-gate's scope, so each new product has disjoint input scopes. The
-projection also preserves disjointness because distinct arc variables
-map to distinct surviving variables or to constants.
+Now suppose an \(s\)-wire SML circuit computes the multilinear
+representative of \(B_m\). Each accepting matrix is the indicator of
+the arcs of one directed \(m\)-cycle. Its Boolean interpolation term
+has one positive edge literal for every arc of the cycle and one
+negative literal for every other arc. The degree-\(m\) component of the
+sum is therefore exactly \(\HC_m\). Keep the components of degrees
+\(0,\ldots,m\) at each gate, using convolution at products. This takes
+\(O((m+1)^2(s+1))\) wires. The new components use only variables of their
+original gates, so the products still have disjoint scopes. The projection
+then preserves disjointness because each surviving variable labels one arc.
 
-For each large \(m\), take the largest even \(n\) with \(A_0n^b\le m\).
-Then \(n=\Theta(m^{1/b})\). Projecting the extracted circuit gives an
-SML circuit for \(F_n^*\), so Theorem~\ref{thm:all} yields
-\[
- O((m+1)^2(s+1))\ \ge\ 2^{N^{\delta_\chi}},
- \qquad N\ge n^2 .
-\]
-Thus \(\log s=\Omega(m^{2\delta_\chi/b})\), and every fixed
-\(0<\gamma_\chi<\delta_\chi/b\) works for the \(m^2\)-bit predicate.
+For each sufficiently large \(m\), take the largest \(n\) with
+\(A_0(n+\binom n2)\le m\). Then \(N=\Theta(m)\). The projected circuit
+computes \(P_n\), so Theorem~\ref{thm:main} gives
+\(O((m+1)^2(s+1))\ge2^{N^{\delta_\chi}}\).
+Consequently \(\log s=\Omega(m^{\delta_\chi})\), which yields the stated
+bound on \(m^2\) inputs.
 \end{proof}
 
 \section{Remarks}\label{sec:status}
@@ -1716,51 +1592,23 @@ read-once parity branching program with \(v\) vertices, identically
 labeled parallel edges cancel in pairs, and at most \((2N+2)v^2\) edges
 remain. Hence the same form of lower bound holds for the number of gates
 of a d-D and the number of vertices of a read-once parity branching
-program. At an arbitrary input length, take the largest even \(n\) with
-\(N_n\) at most that length and ignore the remaining bits. The ratio of
-\(N_n\) at consecutive even \(n\) tends to one, and pinning inputs
-preserves each of the models, so all bounds hold at every sufficiently
-large length.
+program. At an arbitrary input length \(m\), use \(H_n\) for the largest
+\(n\) with \(N=n+\binom n2\le m\) and ignore the remaining bits.
+Then \(N/m\to1\). Pinning the extra bits preserves each model, so each
+lower bound for \(H_n\) extends to the padded family. A bound of the
+form \(2^{m^\delta}\) then holds for any fixed smaller exponent.
 \end{remark}
 
-\begin{remark}[The function does not depend on the proof]
-The family \(f^*_n\) is defined for every even \(n\) and involves neither
-a characteristic nor the constant \(\alpha\) of
-Theorem~\ref{thm:all}. The proof in Section~\ref{sec:proof-all} needs
-\(n_0=d\lceil d^{\alpha/2}\rceil\) bits grouped into \(d\) sites; it
-obtains them from the function at any \(n\ge n_0\) by the block
-substitution in Lemma~\ref{lem:realize}. One could instead define the
-function only at the lengths \(n_0\). We avoid this because \(\alpha\)
-depends on the constant \(c_*\) of Theorem~\ref{thm:cert}, which is
-absolute but not explicit.
-\end{remark}
-
-\begin{remark}[An upper bound in characteristic two]
-The function \(f_n\) of~\eqref{eq:fn} has a read-once parity
-branching program of size \(2^{O(n)}\). The first edges test the
-selector \(\zeta\). On the cycle branch, use states \((W,v)\) with
-\(1\in W\subseteq[n]\) and \(v\in W\), recording a walk from vertex 1
-that has visited exactly \(W\) and is currently at \(v\). For each
-\(u\notin W\), a chain of \(n\) edges from \((W,v)\) tests \(Y_{v,u}=1\)
-and \(Y_{v,u'}=0\) for \(u'\ne u\), and leads to \((W\cup\{u\},u)\). From
-\(([n],v)\) a final chain tests that row \(v\) is the indicator of column
-1 and leads to the sink. A row is tested only when the walk leaves its
-vertex, so every path is read-once. An accepting path tests every row;
-hence one exists exactly when \(Y\) is the permutation matrix of an
-\(n\)-cycle, and it is then unique. On the minor branch, use states
-\((i,R)\) with \(0\le i\le n\) and \(R\subseteq[k]\), recording the rows
-matched to selected columns among the first \(i\). From \((i-1,R)\) one
-edge tests \(x_i=0\) and leads to \((i,R)\). Another tests \(x_i=1\),
-followed for each \(r\notin R\) by an edge testing \(Y_{r,i}=1\) that
-leads to \((i,R\cup\{r\})\). The accepting state is \((n,[k])\). Step
-\(i\) tests only \(x_i\) and entries of column \(i\), so every path is
-read-once. The accepting paths correspond to the bijections
-\(\sigma:I(x)\to[k]\) with all \(Y_{\sigma(i),i}=1\). Their parity is the
-permanent of \(Y_{[k],I(x)}\), which equals the determinant in
-characteristic two. Both branches have \(2^{n}n^{O(1)}\) edges. The prefix
-simulation of Section~\ref{sec:sim} gives the same upper bound for
-syntactically multilinear circuits over fields of characteristic two, namely
-\(2^{O(\sqrt N)}\) in terms of the input length.
+\begin{remark}[A read-once upper bound over every field]
+A deterministic branching program first reads \(x_1,\ldots,x_n\) and
+stores the marked set \(I\). For that set it tests, in a fixed order,
+that every edge bit outside \(\binom I2\) equals one. This is exactly
+condition~\eqref{eq:incidence-monomial}. Each path reads each input at
+most once, and the program has \(O(2^n N)\) edges. Label the two exits
+of a test of \(z\) by \(1-z,z\). Each satisfying input has one accepting
+path, giving both a read-once parity program and an algebraic program
+over every field. The prefix simulation in Section~\ref{sec:sim}
+yields an SML circuit for \(P_n\) with \(2^{O(\sqrt N)}\) wires.
 \end{remark}
 
 \begin{remark}[Order of the constants]
@@ -1770,74 +1618,13 @@ and \(c_*\); then \(\alpha\) and \(\eta\); then the threshold \(d_0\).
 All but the last are absolute.
 \end{remark}
 
-\begin{remark}[Characteristics without ports]
-It is not known whether any characteristic fails to admit ports. If
-every characteristic admits ports, the unconditional bounds of
-Theorems~\ref{thm:two} and~\ref{thm:all} follow from
-\cite[Theorem 12.2]{hc} alone. The arguments of
-Sections~\ref{sec:two}--\ref{sec:proof-all} for characteristics without
-ports, and the quantitative bounds~\eqref{eq:all-quant}
-and~\eqref{eq:two-quant}, then concern an empty case.
+\begin{remark}[Status of the ports dichotomy]
+It is unknown which characteristics admit ports. If every
+characteristic does, Proposition~\ref{prop:ports} establishes the
+unconditional part of Theorem~\ref{thm:main} for all of them. The
+estimates~\eqref{eq:all-quant} and~\eqref{eq:two-quant} concern
+characteristics without ports.
 \end{remark}
-
-\appendix
-\section{The sharper characteristic-two bound}\label{app:sharp-two}
-Suppose characteristic two does not admit ports. We sharpen
-Proposition~\ref{prop:cuts} to
-\(\log(2L)=\Omega(\sqrt n/m^{5/4})\) by retaining the dependence of
-the transport error on the bias. By Lemma~\ref{lem:cut}, \(L\le s+1\)
-for a list serving all minor tables obtained from an \(s\)-wire circuit.
-Since \(N=n^2+n+1\), the sharper cut bound gives
-\begin{equation}\label{eq:two-quant}
- \log s=\Omega\!\left(\frac{N^{1/4}}{(\log N)^{5/4}}\right).
-\end{equation}
-
-\begin{proof}[Proof of the sharper cut bound]
-Keep the notation \(q,R,a_{\ell i},D_\ell,b\) of
-Proposition~\ref{prop:cuts}, now assuming
-\(q\le\eta\sqrt n/m^{5/4}\) for a fixed \(0<\eta\le1\) to be chosen.
-Take \(R=\Theta(\sqrt{m+q})\) large enough to bound all supplier norms.
-Set \(\psi(t)=(1+t^2)e^{-|t|/2}\).
-The derivative formulas in the proof of Proposition~\ref{prop:cuts} give
-\[
- |\partial_r A(r,t)|+|\partial_r^2 A(r,t)|\le C\psi(t)
- \qquad(1/2\le r\le2).
-\]
-Both \(\varphi^2\) and \(\psi\) are integrable and have bounded total
-variation. Their midpoint averages on \([-M,M]\) differ from their
-averages under the continuous uniform law by \(O(1/n)\). Consequently
-\(\E\varphi(\theta_i)^2=O(1/m)\) and \(\E\psi(\theta_i)=O(1/m)\).
-
-As before \(\E D_\ell\ge 2b\), where \(b=c_1n/m^{3/2}\).
-The variance of \(D_\ell\) is \(O(nR^2/m)\), and each centered summand
-is \(O(R)\). Since \(Rb=O(nR^2/m)\), Bernstein's inequality gives
-\[
- \Pr\{\min_\ell D_\ell<b\}
- \le L\exp\!\left(-\Omega\!\left(\frac{n}{m^2(m+q)}\right)\right)=o(1).
-\]
-Indeed \(m^2q(m+q)=o(n)\) under the assumed bound on \(q\).
-Markov's inequality gives \(\sum_i\psi(\theta_i)\le C_3n/m\) with
-probability at least \(7/8\). These two events and the event of
-Lemma~\ref{lem:star} therefore hold together for some biases and matrix \(C\).
-
-For any \(\tau R\le1/4\), the cone expansion~\eqref{eq:two-distance}
-and Taylor's formula bound the error for bit \(i\) by
-\(O(\tau^2R^2\psi(\theta_i))\). Sum over bits and apply (W2) as in
-Proposition~\ref{prop:cuts}. Comparing with~\eqref{eq:star} yields
-\[
- c_1\tau n/m^{3/2}
- \le C_4\tau^2(m+q)n/m+C_5\sqrt m\,q+C_6m^2 .
-\]
-Take \(\tau=c_1/(2C_4\sqrt m\,(m+q))\), so \(\tau R=o(1)\) and the
-quadratic term is half the left side. Multiplication by \(m^2(m+q)\)
-then gives, for absolute positive \(c,C\),
-\[
- c n\le C\bigl(m^{5/2}q(m+q)+m^4(m+q)\bigr)
-       \le C\eta^2 n+o(n).
-\]
-Choosing \(\eta\) sufficiently small contradicts this inequality for all
-large \(n\).
-\end{proof}
 
 \begin{thebibliography}{23}
 \bibitem{hc} OpenAI.
