@@ -34,6 +34,7 @@ is open. The main theorem applies in either case.
 
 | Hypothesis | Lower bound on the logarithm of the wire count |
 | --- | --- |
+| `χ` admits ports with Hamiltonian-cycle exponent `ε` | `Ω(N^{ε/2})`, even for unrestricted arithmetic circuits |
 | `χ` does not admit ports | `Ω(N^{α/(6+3α)})` for an absolute `α > 0` |
 | Characteristic two does not admit ports | `Ω(N^{1/4} / (log N)^{5/4})` |
 
@@ -46,44 +47,62 @@ circuit of the same order, which is `2^{O(√N)}` since `n = Θ(√N)`.
 ## How the 2-CNF supplies both reductions
 
 **Vandermonde minors.** Fix the set `I` of marked vertices. Every edge
-not inside `I` must be marked, while edges inside `I` are free, so `P_n`
-becomes the product of the variables of the edges not inside `I`. Its
-edge degree is `binom(n,2) − binom(|I|,2)`. For even `n ≥ 4`, the
-component of edge degree `binom(n,2) − binom(n/2,2)` therefore selects
-precisely the assignments with `|I| = n/2`.
+outside `I` must be marked, so the polynomial becomes the product of
+those edge variables. Substitute `1/w_ij` for each edge and multiply by
+all the weights. Exactly the weights of edges inside `I` survive. With
+`w_ij = u_j − u_i` for distinct parameters, their product is the
+Vandermonde determinant on the selected vertices.
 
-Take distinct parameters `u_i`. Substitute `1/(u_j − u_i)` for each edge
-variable and multiply by the product of all the differences. The factors
-outside `I` cancel, leaving the Vandermonde determinant on the selected
-columns. Interpolating the degree component costs a polynomial factor in
-circuit size. One circuit thus supplies every required Vandermonde minor
-table, with its variable scopes fixed before the parameters are chosen.
-The proof uses an extension field so that this works for finite base
-fields as well.
+One auxiliary vertex for each forbidden cardinality selects the middle
+layer exactly. Give that vertex weight `−ρ^(−j)` when marked and give
+its edges to the original vertices weight `ρ`. Summing over its two
+states contributes `1 − ρ^(|I|−j)`. It kills layer `j`. Multiplying
+these factors and normalizing on layer `k` gives its indicator.
+A common vertex pinned to one implements the unary weights. All
+substitutions are scalars in an extension of the circuit field, so the
+construction also works over finite base fields.
 
-In characteristic two without ports, balanced cuts of the vertex bits
-express each table as a sum of products. If the circuit is small, a
-common placement of the bits makes every one of those products cheaper
-than some Vandermonde table, measured by the tensor price of the
-Hamiltonian-cycle paper, which is a contradiction.
-Appendix A gives the sharper estimate in the table above. In general
-characteristic, reordering exterior factors introduces signs. The proof
-groups several bits at each site to share the cost of correcting signs.
-A depth reduction supplies a fixed collection of small factors, and a
-geometric placement saves transport cost at every site a factor uses.
+In characteristic two without ports, an `s`-wire circuit supplies at
+most `s+1` balanced cuts of the distinguished bits. Every Vandermonde
+table is exactly a sum of one product across each listed cut.
+The binary lamp certificate gives each cut a saving in the sum of
+squared transport distances. Averaging a bit's transport cost over a
+uniform bias makes it quadratic in distance up to an exponentially
+small error. One exponential-moment estimate then compares all the cuts
+with the exterior lower bound and gives the stated exponent.
 
-**Hamiltonian cycles.** Index the vertices of a smaller complete graph
-by `(position, city)` and take a weighted sum of satisfying assignments.
-The weights vanish on any marked set that repeats a city or a position,
-and give consecutive positions their directed arc weights. The terms
-with exactly one marked city per position form the Hamiltonian-cycle
-polynomial. Fixing city 1 in
-the first position counts each cycle once in every characteristic.
-Boolean interpolation computes this weighted sum from any arithmetic
-circuit for `P_n` with polynomial overhead. Consequently the
-unrestricted circuit bounds of the Hamiltonian-cycle paper give a quasi-polynomial lower bound for `P_n`
-over every field and an exponential bound in characteristics
-with ports.
+In arbitrary characteristic, grouping several bits at each site shares
+the cost of the exterior signs. Fix a scope threshold `t` and follow the
+larger child at each product. A path prefix that has set aside fewer
+than `t` variables is already a small factor. Every expansion with one
+large child sets aside at least `t` variables. An expansion with two
+large children splits into disjoint scopes. These two observations bound
+the total number of expansions by twice the number of bits divided by
+`t` and give one list of small factors for all minor tables.
+
+Each factor supplies its list of sites as a report to the Hamiltonian-cycle
+paper’s lamp placement lemma. A lamp holds a word of digits. To update a
+digit by a site in the current list, one records the digit address and
+the site’s index in the list. The short description yields the placement
+used to assign each factor a supplier closer to every site it touches.
+The transport saving pays for both the exterior signs and the sum of
+products.
+
+**Hamiltonian cycles.** On a bounded-degree directed graph, the same
+selector enforces the integer equations for a cycle cover. Color each
+cycle red or blue, requiring the cycle through vertex 1 to be red.
+Put a factor of `−1` on each blue arc and on each inversion of two
+blue arcs. The resulting sign is `(−1)^(number of blue cycles)`.
+If the cover has another cycle, its two color choices cancel. A
+Hamiltonian cycle contributes its arc monomial once, in every
+characteristic.
+
+A graph on `h` vertices uses `O(h)` vertices of the incidence predicate
+and each arc variable appears on one edge input. This transfers the
+Hamiltonian-cycle paper’s sparse-graph lower bounds to unrestricted
+arithmetic circuits for `P_n`. Over every field they give
+`log s = Ω((log N)² / (log log N)²)`. In a characteristic with ports,
+order `h = Θ(√N)` gives the stronger exponent in the table.
 
 ## Consequences
 
@@ -98,7 +117,7 @@ with ports.
 Over `F_2`, decomposable circuits and read-once parity programs convert
 to syntactically multilinear circuits with linear overhead, so the first
 two rows also inherit the sharper characteristic-two estimate. The single-cycle corollary
-uses a reduction in the reverse direction from the tour construction.
+uses a reduction in the reverse direction from the cycle-cover construction.
 A Boolean verifier of size `O(N)` expresses `P_n` as a projection of a
 Hamiltonian-cycle polynomial in which each surviving input labels just
 one arc. This preserves syntactic multilinearity.
@@ -106,9 +125,10 @@ one arc. This preserves syntactic multilinearity.
 ## Background and sources
 
 The proof uses the November 24, 2026 edition of the Hamiltonian-cycle
-paper for the tensor price rules, the exterior estimates, and the
-unrestricted circuit lower bounds. It uses the depth reduction of Kumar,
-Oliveira and Saptharishi for the factor decomposition. [Hamiltonian-cycle paper](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026) · [Depth reduction (ICALP 2019)](https://doi.org/10.4230/LIPIcs.ICALP.2019.78)
+paper for the tensor price rules, the exterior estimates, the
+lamp placement lemma, and the circuit lower bounds on sparse directed graphs. The paper
+proves its factor decomposition directly. Related depth reductions are
+due to Kumar, Oliveira and Saptharishi. [Hamiltonian-cycle paper](https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026) · [Depth reduction (ICALP 2019)](https://doi.org/10.4230/LIPIcs.ICALP.2019.78)
 
 Earlier work gives an almost quadratic lower bound for syntactically
 multilinear arithmetic circuits and for read-once parity branching
