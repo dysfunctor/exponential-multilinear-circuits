@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{xurl}
+\usepackage{hyperref}
+
+\title{Context and comments}
+\author{Vincent Liew}
+\date{}
+
+\begin{document}
+\maketitle
+
+This is a human-written note. AI was used for formatting, rewording individual sentences, literature search and
+fact-checking.
+
+\section*{Context}
+
+OpenAI recently released a slew of lower bound results, solving several long standing problems in complexity theory.
+These results include a quasi-polynomial lower bound for the size of general
+arithmetic circuits computing the Hamiltonian Cycle polynomial, which yields the separation $\mathrm{VP} \neq \mathrm{VNP}$~\cite{hc}.
+An interesting aspect of these proofs was that they used a new lower bound framework based on tensor geometry.
+
+About a decade ago, during my PhD, I studied restricted classes of Boolean circuits that are related to algorithms for
+the model counting problem. The model counting problem asks: given a representation of a Boolean function,
+how many satisfying assignments does this function have? While this problem is \#P-complete if we represent the function with a Boolean circuit, there
+are restricted Boolean circuit classes that admit
+efficient model counting algorithms. Many algorithms for model counting proceed by ``compiling'' the Boolean function of
+interest to one of these restricted circuits, then applying its efficient model counting algorithm.
+ Hence, a size lower bound for one of these circuit classes implies a lower bound on the runtime of algorithms that compile
+to that circuit class. A central line of research in the field of \emph{knowledge compilation} studies the relative
+succinctness of the different circuit classes with efficient model counting. For more background on
+knowledge compilation, see Darwiche and Marquis~\cite{dm}.
+
+One of the most general circuit classes that admit efficient model counting is known as
+a ``d-D'' circuit~\cite{mo}. The ``d'' stands for deterministic, and imposes the requirement that no assignment makes both branches of
+any OR gate accept simultaneously. The ``D'' stands for decomposable, and requires that the two children of each AND gate
+have non-overlapping variable sets. These d-D circuits can be viewed as a generalization of the more commonly known ``d-DNNF''
+circuit class~\cite{darwiche} in which we drop the NNF (negation normal form) requirement, meaning that internal negation gates are allowed.
+Efficient model counting for d-D circuits can be done recursively: at each AND gate, multiply the number of satisfying
+assignments of the children, for each OR gate, add the number of satisfying assignments, and at NOT gates over $n$
+variables, calculate $2^n - {}$(number of child satisfying assignments).
+
+Around 2015--2016, I attacked the problem of proving superpolynomial lower bounds for d-D circuits for any
+explicit Boolean function. At this time, lower bounds were being proven for increasingly general circuit classes with efficient model counting, all the way up to d-DNNF circuits~\cite{blrs,bcms14,bl,bcms}. However, these
+techniques did not extend to d-D circuits. Ultimately I was not able to prove the lower bounds on d-D circuits that I was looking for, but in the process
+I found a close connection between d-D circuits and a natural
+model of computation known as ``read-once parity branching programs'' (read-once $\oplus$-BPs) that has been studied since the 90s.
+
+A read-once $\oplus$-BP~\cite{wegener} is a nondeterministic branching program in which each
+variable is queried at most once along any path, and an input is accepted if and only if it has an odd number of
+accepting computation paths. My observation was that the quasipolynomial simulation of decision-DNNFs by FBDDs due to Beame, Li, Roy and Suciu~\cite{blrs}
+ could be adapted to transform d-D circuits of size $S$ into read-once $\oplus$-BPs of size $2^{O(\log^2 S)}$. Therefore, a lower bound of $2^{\Omega(n)}$ for read-once $\oplus$-BPs would imply a lower bound of $2^{\Omega(\sqrt{n})}$ for d-D circuits.
+
+Unfortunately, this doesn't really help us in the search for d-D lower bounds because it is an even longer-standing open problem~\cite[Research Problem~16.14]{juknabook} to prove lower bounds on read-once $\oplus$-BPs! This is rather surprising,
+as we've known exponential lower bounds on read-once nondeterministic branching programs since the 80s~\cite{jukna88,kmw}, and
+even on read-$k$ nondeterministic branching programs~\cite{brs}. Yet until November 2026 the best lower bound for read-once $\oplus$-BPs was $\Omega(n^2/\log^2 n)$~\cite{volk}, improving an $\Omega(n^{3/2}/\log n)$ lower bound from the 90s~\cite{kw}. Exponential lower bounds were known for the
+special case of \emph{graph-driven} read-once $\oplus$-BPs~\cite{bhw,bhw03,bww}, but they don't imply d-D lower bounds because in general the Beame--Li--Roy--Suciu
+transformation applied to d-D circuits can produce read-once $\oplus$-BPs outside of this class.
+
+Why should lower bounds on read-once $\oplus$-BPs be difficult to prove? Srikanth Srinivasan (private communication, 2018) pointed out that
+read-once $\oplus$-BPs are the $\mathbb{F}_2$ case of read-once (non-oblivious) arithmetic branching
+programs\footnote{The term read-once arithmetic branching program, or ROABP, often refers to the oblivious version in the literature.} (also known as syntactically multilinear algebraic branching programs, or mABPs). This connection was also noted and used in Volk's
+$\Omega(n^2/\log^2 n)$ lower bound. Proving superpolynomial lower bounds for such arithmetic branching programs was a major open problem,
+viewed as an intermediate step towards proving $\mathrm{VP} \neq \mathrm{VNP}$~\cite{akv,flsy}.
+
+In sum, we had the following connections between d-D, read-once $\oplus$-BPs, and mABPs shown in
+Figure~\ref{fig:connections}. It is also easy to see that each of these circuit classes is a special case of
+\emph{syntactically multilinear circuits}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    cls/.style={draw, thick, rounded corners=6pt, fill=blue!10, minimum height=1.1cm, align=center},
+    arr/.style={-{Stealth[length=3mm]}, thick},
+    lbl/.style={above, align=center, font=\small}]
+  \node[cls, minimum width=2.6cm] (dd) {d-D circuits};
+  \node[cls, minimum width=3.2cm, right=2.6cm of dd] (bp) {Read-once\\$\oplus$-BPs};
+  \node[cls, minimum width=2.2cm, right=1.8cm of bp] (abp) {mABPs};
+  \draw[arr] (dd) -- node[lbl] {quasipolynomial\\transformation} (bp);
+  \draw[arr] (bp) -- node[lbl] {special case\\over $\mathbb{F}_2$} (abp);
+  \node[draw, dashed, rounded corners=10pt, inner xsep=10pt, inner ysep=22pt, fit=(dd) (bp) (abp)] (sm) {};
+  \node[anchor=west, fill=white, inner xsep=2pt] at ([xshift=14pt]sm.north west) {Syntactically multilinear circuits};
+\end{tikzpicture}
+\caption{Connections between d-D circuits, read-once $\oplus$-BPs and mABPs.}
+\label{fig:connections}
+\end{figure}
+
+\section*{Prompts}
+
+Amidst the growing capabilities of AI in solving math problems, since late 2025 I have been
+prompting new model releases to see if they could prove new lower bounds on either d-D or read-once $\oplus$-BPs. I did this partly to see first-hand the mathematical capabilities of these models, and partly because I wanted to see what these
+proofs would look like. In the last month, OpenAI's and Anthropic's proofs of $\mathrm{VP} \neq \mathrm{VNP}$~\cite{hc,anthropic} established a quasipolynomial lower
+bound on the size of general arithmetic circuits, which immediately gives quasipolynomial lower bounds on d-Ds,
+read-once $\oplus$-BPs and mABPs. I was curious about whether, with the additional restrictiveness of d-D and
+read-once $\oplus$-BPs, this could be improved to an exponential lower bound.
+
+I set up a Codex workspace containing the OpenAI tensor geometry papers, and in one prompt each, ChatGPT 6.2 Astra
+provided these lower bounds for both circuit classes. After a bit of inspection I saw that the d-D and read-once $\oplus$-BP lower bounds were, in fact, derived from an exponential lower bound for syntactically multilinear
+circuits in characteristic two. Paul Beame suggested that this result could be generalized to arbitrary characteristic,
+and thereby also yield an exponential lower bound for read-once (non-oblivious) arithmetic branching programs. With
+substantial additional prompting (mostly saying ``continue'' when it looked like progress was being made), ChatGPT 6.2 Sol
+was indeed able to prove this generalization. The tensor geometry framework appears to be an important ingredient---earlier,
+using only Anthropic's $\mathrm{VP} \neq \mathrm{VNP}$ proof~\cite{anthropic}, I was unsuccessful in prompting ChatGPT to find these lower bounds.
+
+Notable chats and Codex sessions:
+\begin{itemize}
+\item An unsuccessful chat using Anthropic's proof (Nov 23): \url{https://chatgpt.com/share/6b170742-5598-83e8-be62-92756d91fb23}
+\item Successful chats referencing OpenAI tensor geometry (Nov 24): \url{https://chatgpt.com/s/cx_6b172d864a788191b5f9e01f1127db92}
+and \url{https://chatgpt.com/s/cx_6b172e78e7dc81919fa3d4a1a4caa2c5}
+\item Generalization to positive characteristic (Nov 25): \url{https://chatgpt.com/share/6b171051-7cf8-83e8-85fa-602d575b4aa5}
+\item Generalization to characteristic zero (Nov 26): \url{https://chatgpt.com/share/6b170c19-ccac-83e8-b064-55b78a7f7caf}
+\item A more natural lower bound target (Nov 28): \url{https://chatgpt.com/s/cx_6b17306d882481918175fc4e1fd9a449}
+\end{itemize}
+
+At the moment, I am in the process of simplifying the multilinear circuit lower bound proofs, and understanding how
+they use results from OpenAI's tensor geometry framework. A Lean formalization is in progress in
+\url{https://github.com/cslib-community/cslib-frontier}. So far, the formalization has covered the new material in the
+multilinear circuit lower bound. It remains to formalize the needed results from OpenAI's Hamiltonian Cycle paper~\cite{hc}.
+
+\section*{Comments on the proof}
+
+I am far from a satisfactory understanding of this proof as well as the underlying tensor geometry tools. These
+are some early comments and remarks.
+
+Firstly, there are two fairly different lower bound proofs depending on whether the ``ports'' hypothesis from the OpenAI papers
+holds or not, for a given field characteristic. The exact statement of this hypothesis is not important for these remarks, but
+at a high level it is about whether a ``supercharged'' kind of expander exists. Assuming ports,~\cite{hc} already shows an exponential
+lower bound for general arithmetic circuits. Assuming no-ports,~\cite{hc} proves only a quasipolynomial lower bound. So our proof needs
+to show an exponential lower bound for multilinear circuits under the no-ports assumption.
+
+Secondly, under the no-ports case, we have two somewhat different arguments for characteristic two and arbitrary characteristic. We'll focus on characteristic two
+because the proof is simpler.
+
+\subsection*{The balanced frontier}
+
+The analysis of multilinear circuits begins in Section~4.2 of the multilinear lower bound paper~\cite{ml}, which finds a ``balanced frontier'' in any such circuit.
+Roughly speaking, a balanced frontier is a ``cut'' through a collection of root-to-leaf paths such that the sub-DAG at each frontier $+$ or $\times$ node
+contains between $1/3$ and $2/3$ of the variables. We can find such a frontier by starting at the root of the circuit, and at each $+$ gate,
+retain both children, and at each $\times$ gate, select the child with a larger number of variables. Stop each path once its sub-DAG has
+at most $2/3$ of the variables. This gives us the following balanced decomposition of the polynomial $P$ computed by a size $S$ circuit:
+\[
+P=\sum_{\ell=1}^{L}
+g_\ell(x_{U_\ell})h_\ell(x_{\overline U_\ell}),
+\qquad L\le S+1,
+\]
+where
+\[
+\frac{n}{3}\le |U_\ell|\le\frac{2n}{3}.
+\]
+This is an entirely classical idea that has appeared as early as the 80s in the arithmetic circuit literature, in the depth-reduction result of Valiant, Skyum, Berkowitz and Rackoff~\cite{vsbr}.
+In the Boolean setting, a similar method appears in lower bounds for read-once branching programs~\cite{ss}, and in lower bounds for knowledge compilation circuits~\cite{bcms14,bcms}.
+
+In the setting of nondeterministic models of computation, such as nondeterministic read-once branching programs, or DNNFs, this decomposition
+allows us to express the function computed by a size $S$ circuit as a union of at most $S$ balanced rectangles:
+\[
+f(x)=\bigvee_{\ell=1}^{L}
+\left(g_\ell(x_{U_\ell})\land
+h_\ell(x_{\overline U_\ell})\right),
+\qquad L\le S,
+\]
+where \(g_\ell,h_\ell\) are Boolean-valued functions and
+\[
+\frac n3\le |U_\ell|\le\frac{2n}3.
+\]
+Each balanced rectangle $g_\ell(x_{U_\ell})\land
+h_\ell(x_{\overline U_\ell})$ must contain only satisfying assignments.
+Lower bounds follow by proving
+that every balanced rectangle in the decomposition can cover only a small fraction of the satisfying assignments.
+
+This method breaks down in the setting of read-once parity branching programs because they allow for ``cancellation'' of accepting paths.
+The analogous decomposition for read-once $\oplus$-BPs looks like
+\[
+f(x)=\bigoplus_{\ell=1}^{L}
+\left(g_\ell(x_{U_\ell})\land
+h_\ell(x_{\overline U_\ell})\right).
+\]
+So the rectangles that appear in the decomposition need not contain only satisfying assignments. An individual rectangle may contain
+nonsatisfying assignments as long as this assignment appears in an even number of rectangles. 
+For similar reasons, this rectangle-cover argument does not extend directly to d-D circuits or syntactically multilinear circuits, 
+where cancellation between terms is also possible.
+
+Somehow, the tensor geometry framework is able to define a complexity measure $\mathcal B(T)$ called the \emph{price} of a tensor~\cite{hc},
+which is used in place of the ``fraction of satisfying assignments'' complexity measure we used in the rectangle-cover argument. 
+The measure $\mathcal B(T)$ satisfies
+\[
+\mathcal B\left(\sum_{\ell=1}^L T_\ell\right)
+\le
+\max_\ell\mathcal B(T_\ell)+O(\sqrt{\log n}\log L)
+\]
+regardless of cancellation between the summands. So the remaining task is to show that for the balanced decomposition
+\[
+P=\sum_{\ell=1}^{L}
+g_\ell(x_{U_\ell})h_\ell(x_{\overline U_\ell}),
+\qquad L\le s+1,
+\]
+given by a multilinear circuit,
+each term $g_\ell(x_{U_\ell})h_\ell(x_{\overline U_\ell})$ has a low price, whereas the tensor for $P$ has a high price.
+
+
+%\subsection*{The hard function and probabilistic databases}
+
+\begin{thebibliography}{99}
+\bibitem{akv} N. Alon, M. Kumar, and B. L. Volk. Unbalancing sets and an almost quadratic lower bound for syntactically
+multilinear arithmetic circuits. \emph{Combinatorica} 40(2):149--178, 2020.
+\href{https://doi.org/10.1007/s00493-019-4009-0}{doi:10.1007/s00493-019-4009-0}.
+\bibitem{anthropic} Anthropic. VP $\neq$ VNP over every field. November 2026.
+\url{https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf}.
+\bibitem{blrs} P. Beame, J. Li, S. Roy, and D. Suciu. Lower bounds for exact model counting and applications in
+probabilistic databases. UAI, 2013. \href{https://arxiv.org/abs/1309.6815}{arXiv:1309.6815}.
+\bibitem{bl} P. Beame and V. Liew. New limits for knowledge compilation and applications to exact model counting. UAI,
+2015. \href{https://arxiv.org/abs/1506.02639}{arXiv:1506.02639}.
+\bibitem{bww} B. Bollig, S. Waack, and P. Woelfel. Parity graph-driven read-once branching programs and an exponential
+lower bound for integer multiplication. \emph{Theoret. Comput. Sci.} 362:86--99, 2006.
+\href{https://doi.org/10.1016/j.tcs.2006.05.035}{doi:10.1016/j.tcs.2006.05.035}.
+\bibitem{flsy} T. Bor\'em Fabris, N. Limaye, S. Srinivasan, and A. Yehudayoff. Multilinear algebraic branching programs and the
+min-partition rank method. ECCC TR26-001, 2026. \url{https://eccc.weizmann.ac.il/report/2026/001/}.
+\bibitem{brs} A. Borodin, A. Razborov, and R. Smolensky. On lower bounds for read-$k$-times branching programs.
+\emph{Comput. Complexity} 3:1--18, 1993. \href{https://doi.org/10.1007/BF01200404}{doi:10.1007/BF01200404}.
+\bibitem{bcms14} S. Bova, F. Capelli, S. Mengel, and F. Slivovsky. A strongly exponential separation of DNNFs from CNF
+formulas. 2014. \href{https://arxiv.org/abs/1411.1995}{arXiv:1411.1995}.
+\bibitem{bcms} S. Bova, F. Capelli, S. Mengel, and F. Slivovsky. Knowledge compilation meets communication complexity.
+IJCAI, 2016, pp.~1008--1013. \url{https://www.ijcai.org/Abstract/16/147}.
+\bibitem{bhw} H. Brosenne, M. Homeister, and S. Waack. Characterizing the complexity of Boolean functions represented by
+well-structured graph-driven parity-FBDDs. \emph{RAIRO Theor. Inform. Appl.} 36(3):229--247, 2002.
+\href{https://doi.org/10.1051/ita:2002011}{doi:10.1051/ita:2002011}.
+\bibitem{bhw03} H. Brosenne, M. Homeister, and S. Waack. Lower bounds for general graph-driven read-once parity
+branching programs. MFCS, 2003, LNCS 2747, pp.~290--299.
+\href{https://doi.org/10.1007/978-3-540-45138-9_23}{doi:10.1007/978-3-540-45138-9\_23}.
+\bibitem{darwiche} A. Darwiche. On the tractable counting of theory models and its application to truth maintenance
+and belief revision. \emph{J. Appl. Non-Classical Logics} 11(1--2):11--34, 2001.
+\href{https://doi.org/10.3166/jancl.11.11-34}{doi:10.3166/jancl.11.11-34}.
+\bibitem{dm} A. Darwiche and P. Marquis. A knowledge compilation map. \emph{J. Artificial Intelligence Res.}
+17:229--264, 2002. \href{https://doi.org/10.1613/jair.989}{doi:10.1613/jair.989}.
+\bibitem{jukna88} S. Jukna. Entropy of contact circuits and lower bounds on their complexity. \emph{Theoret. Comput.
+Sci.} 57:113--129, 1988. \href{https://doi.org/10.1016/0304-3975(88)90166-1}{doi:10.1016/0304-3975(88)90166-1}.
+\bibitem{juknabook} S. Jukna. \emph{Boolean Function Complexity: Advances and Frontiers}. Algorithms and Combinatorics
+27, Springer, 2012. \href{https://doi.org/10.1007/978-3-642-24508-4}{doi:10.1007/978-3-642-24508-4}.
+\bibitem{kw} M. Karchmer and A. Wigderson. On span programs. \emph{Structure in Complexity Theory Conference}, 1993,
+pp.~102--111. \href{https://doi.org/10.1109/SCT.1993.336536}{doi:10.1109/SCT.1993.336536}.
+\bibitem{kmw} M. Krause, C. Meinel, and S. Waack. Separating the eraser Turing machine classes $L_e$, $NL_e$,
+co-$NL_e$ and $P_e$. \emph{Theoret. Comput. Sci.} 86:267--275, 1991.
+\href{https://doi.org/10.1016/0304-3975(91)90021-S}{doi:10.1016/0304-3975(91)90021-S}.
+\bibitem{mo} M. Monet and D. Olteanu. Towards deterministic decomposable circuits for safe queries. AMW, 2018,
+CEUR Workshop Proceedings 2100. \href{https://arxiv.org/abs/1912.11098}{arXiv:1912.11098}.
+\bibitem{ml} A monotone 2-CNF with an exponential lower bound for syntactically multilinear circuits. 2026.
+\url{https://github.com/dysfunctor/exponential-multilinear-circuits}.
+\bibitem{hc} OpenAI. Circuit lower bounds for Hamiltonian cycle and the permanent. November 24, 2026 edition.
+\url{https://github.com/openai/math/blob/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}.
+\bibitem{ss} J. Simon and M. Szegedy. A new lower bound theorem for read-only-once branching programs and its
+applications. In \emph{Advances in Computational Complexity Theory}, DIMACS Series in Discrete Mathematics and
+Theoretical Computer Science 13, AMS, 1993, pp.~183--193.
+\href{https://doi.org/10.1090/dimacs/013/11}{doi:10.1090/dimacs/013/11}.
+\bibitem{vsbr} L. G. Valiant, S. Skyum, S. Berkowitz, and C. Rackoff. Fast parallel computation of polynomials using few
+processors. \emph{SIAM J. Comput.} 12(4):641--644, 1983.
+\href{https://doi.org/10.1137/0212043}{doi:10.1137/0212043}.
+\bibitem{volk} B. L. Volk. A lower bound for read-once parity branching programs. 2026.
+\href{https://arxiv.org/abs/2607.05944}{arXiv:2607.05944}.
+\bibitem{wegener} I. Wegener. \emph{Branching Programs and Binary Decision Diagrams: Theory and Applications}. SIAM,
+2000. \href{https://doi.org/10.1137/1.9780898719789}{doi:10.1137/1.9780898719789}.
+\end{thebibliography}
+
+\end{document}

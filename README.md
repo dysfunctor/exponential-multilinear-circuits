@@ -1,7 +1,6 @@
 # A monotone 2-CNF with an exponential lower bound for syntactically multilinear circuits
 
-> **All contents of this repository are AI generated.** The writeup and
-> its proofs have not been peer reviewed.
+> **The paper multilinear-circuit-lower-bound.pdf and this README are AI generated. The note context-and-comments.pdf is human-written.**
 
 Mark any vertices and edges of the complete graph on `n` vertices. Accept
 if every unmarked edge has both endpoints marked. With vertex bits `x_i`
