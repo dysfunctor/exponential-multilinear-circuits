@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem,needspace}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Lin}{\operatorname{Lin}}
+\newcommand{\SML}{\mathrm{SML}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\ord}{\operatorname{OR}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\mrep}[1]{\widehat{#1}}
+\newcommand{\red}{\preceq_{\mathrm{alg}}}
+\newcommand{\size}{\operatorname{size}}
+\allowdisplaybreaks[2]
+\title{Circuit Size Dichotomies for Query Lineages}
+\author{}
+\date{December 8, 2026}
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+We give a representation-size counterpart to the Dalvi--Suciu dichotomy for probabilistic evaluation of Boolean unions of conjunctive queries (UCQs), including queries with self-joins. For a fixed safe UCQ, the multilinear representatives of its lineages have polynomial-time constructible syntactically multilinear arithmetic circuits over every field. For every fixed unsafe UCQ, we derive stretched-exponential worst-case lower bounds for these circuits over fields of characteristic zero, using the lower bound for the incidence-graph polynomial $P_n=\mrep{H_n}$ in the companion work \cite{hn}. In particular, unsafe UCQs have lineages requiring large deterministic decomposable Boolean circuits, even with internal negations. In every positive characteristic, we exhibit an unsafe UCQ with polynomial-size SML lineage representatives, so the same dichotomy does not extend to those fields. The reduction interprets the structural rewritings of Dalvi--Suciu and Kenig--Suciu algebraically. For the Type I terminal queries we apply Dalvi--Suciu's distinguished-variable criterion to a three-cell path; for Type II we use their regular and dangling blocks. A common programming lemma realizes the vertex-cover interaction exactly. In Type II, a one-bit restriction and M\"obius inversion aggregate the abstract endpoint states into Boolean interpolation weights. Each terminal reduction uses one database instance and constants in a fixed algebraic extension of $\Q$. For two classes of queries we obtain complete dichotomies for the size of deterministic decomposable circuits: a self-join-free conjunctive query has polynomial-size lineages in this representation exactly when it is hierarchical, and an $\mathcal H$-query of Monet~\cite{monet}, possibly nonmonotone, exactly when its Euler characteristic vanishes, which answers a question of Monet. The same criterion separates polynomial-time from \#P-hard exact evaluation of $\mathcal H$-queries. The lower-bound direction takes the results of \cite{hn}, and hence their imported arithmetic lower-bound inputs, as given.
+\end{abstract}
+
+\section{Introduction and statement}
+A tuple-independent probabilistic database assigns an independent presence probability to each tuple in a finite instance $D$. For a fixed Boolean query $Q$, the lineage $\Lin(Q,D)$ is the Boolean function on the tuple bits that tests whether the selected subinstance satisfies $Q$. Exact probabilistic query evaluation amounts to evaluating the multilinear polynomial representing this function at the tuple probabilities. The dichotomy of Dalvi and Suciu \cite{ds} classifies every Boolean UCQ as safe or unsafe: their algorithm succeeds on the safe queries, whereas exact probability evaluation for each unsafe query is \(\#\mathrm{P}\)-hard under polynomial-time Turing reductions.
+
+A general counting reduction need not preserve disjoint syntactic variable scopes. We use the additional structure of the reductions in \cite{ds,ks} to transfer a lower bound for one fixed polynomial family to every unsafe UCQ.
+
+A Boolean UCQ in this note is a sentence of the positive existential relational fragment (equivalently, a disjunction of existential conjunctions of relational atoms). Constants and self-joins are permitted, but arbitrary built-in comparison predicates and negation are not part of the query language. The query and its vocabulary are fixed; the complexity parameter is $M=|D|$. By ``safe'' we mean the syntactic classification of \cite[Theorem 4.21]{ds}, not a definition in terms of an assumed separation between complexity classes.
+
+\Needspace{11\baselineskip}
+\begin{theorem}[Arithmetic lineage-size dichotomy]\label{thm:main}
+Let $Q$ be a fixed Boolean UCQ.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item If $Q$ is safe, then for every instance $D$, its multilinear lineage representative has a syntactically multilinear arithmetic circuit of size $M^{O_Q(1)}$, constructible in polynomial time, over every field.
+\item If $Q$ is unsafe, then, for each field of characteristic zero, there is a family of instances $D$ with $M\to\infty$ on which every syntactically multilinear circuit for the multilinear lineage representative has size $2^{M^{\Omega_Q(1)}}$.
+\end{enumerate}
+The lower-bound assertion uses the characteristic-zero case of \cite[Theorem 4]{hn}.
+\end{theorem}
+
+\begin{corollary}\label{cor:dd}
+For every fixed unsafe Boolean UCQ there are instances of unbounded size whose lineages require deterministic decomposable Boolean circuits (d-Ds) of size $2^{M^{\Omega_Q(1)}}$, allowing internal negations. The same lower bound holds for d-DNNFs.
+\end{corollary}
+
+This result is a size classification for SML arithmetic circuits, not a complete d-D size classification. The polynomial-size d-D upper bound for every safe UCQ is the general intensional--extensional question; Monet \cite{monet} established it for an important special family. Our theorem would force any separation between safe probabilistic evaluation and d-D size to arise from restrictions beyond syntactic multilinearity. For two classes of queries the d-D classification is complete. Theorem~\ref{thm:two} in Section~\ref{sec:two} shows that a self-join-free conjunctive query has polynomial-size d-D lineages exactly when it is hierarchical, and that one of Monet's $\mathcal H$-queries does exactly when its Euler characteristic vanishes. The $\mathcal H$-queries may be nonmonotone, and are then not covered by Theorem~\ref{thm:main}. The lower bounds of Theorem~\ref{thm:two} are short reductions to the lineages of the queries $h_0$ and $h_k$, which the companion work treats directly~\cite[Lemma 19]{hn}; they hold over fields of positive characteristic as well. Section~\ref{sec:two} also classifies exact evaluation and counting for $\mathcal H$-queries.
+
+\paragraph{Circuit input and dependence.}
+Let $G_n=(X_n,Y_n,E_n)$ be the incidence graph of the complete graph on $[n]$, with $X_n=[n]$, $Y_n=\binom{[n]}2$ and $E_n=\{(i,e):i\in e\}$. For any graph $G=(W,E)$ write
+\[
+ H_G(x)=\bigwedge_{uv\in E}(x_u\lor x_v),\qquad
+ P_G=\mrep{H_G}.
+\]
+In particular $H_n=H_{G_n}$, $P_n=P_{G_n}$, and $N=|X_n|+|Y_n|=\Theta(n^2)$, with $|E_n|=\Theta(N)$. We use the following result solely as an input: over every field of characteristic zero, $P_n$ requires at least $2^{N^{\delta_0}}$ SML wires for some $\delta_0>0$ and sufficiently large $n$ \cite[Theorem 4]{hn}. That theorem relies on the arithmetic and tensor-geometric results of OpenAI \cite{hc}, used as stated in \cite{hn}. No independent verification of those results is claimed here. All other lower-bound arguments below are reductions.
+
+\section{Algebraic lineages and reductions}
+For a Boolean function $f$ on bits indexed by $D$, its multilinear representative over a field $K$ is
+\begin{equation}\label{eq:interp}
+ \mrep f(z)=\sum_{w\in\{0,1\}^D}f(w)\prod_{t:w_t=1}z_t\prod_{t:w_t=0}(1-z_t).
+\end{equation}
+We use the same notation for representatives of query lineages, writing $p_{Q,D}=\mrep{\Lin(Q,D)}$. Formula~\eqref{eq:interp} has integer coefficients; its evaluations at ordinary rational probabilities give the corresponding query probabilities. Equality of two multilinear polynomials can be checked on the Boolean cube. Over characteristic zero, equality of polynomial expressions for all rational probabilities in an open box is also a polynomial identity.
+
+An SML circuit has disjoint syntactic variable scopes at the inputs to each multiplication gate. We count wires, allowing arbitrary field constants. Substituting constants, renaming distinct inputs injectively, complementing inputs and taking linear combinations preserve syntactic multilinearity. More generally, one can replace a surviving input by an affine polynomial in one new variable, provided no two surviving inputs are replaced using the same new variable. These operations have at most polynomial overhead. The products in a value-table expression such as \eqref{eq:interp} will be used to prove identities, not to construct a circuit for a hard polynomial by multiplying functions with overlapping scopes.
+
+For a dual Boolean function $f^*(z)=1-f(1-z)$, the representative is $1-\mrep f(1-z)$. Thus one may pass between a UCQ and its positive universal dual when applying a lineage restriction. When universal formulas are used, the finite domain is fixed across the possible worlds. In applying the duality to a relational instance, use a full ground tuple universe on that domain, with any required tuples pinned. The fixed vocabulary makes this universe polynomial in the number of domain elements. The original existential relational queries, with variables occurring in atoms, have the same truth values with this ambient-domain convention as with active-domain semantics. Trivial constant queries may be treated separately.
+
+\begin{definition}[Algebraic reduction]\label{def:red}
+Write $Q'\red Q$ if, for every instance of $Q'$, its lineage polynomial can be expressed as a linear combination of polynomially many lineages of $Q$ on polynomial-size instances, each subjected to an SML-preserving substitution as above, together with a polynomial-size SML polynomial. Here and below the polynomial bounds may depend on the fixed queries; the coefficient field is of characteristic zero. The query-to-query reductions below use rational coefficients and substitutions. At the terminal step we also allow constants in an algebraic extension, as in the next lemma.
+\end{definition}
+This relation is transitive. Substitutions composed with each other remain of the indicated type, and the number of summands, instance sizes and overheads compose polynomially. A lineage reduction in the sense of Dalvi--Suciu \cite[Definition 2.7]{ds} is a special case: their linear tuple mappings never duplicate a tuple bit, and the extra tuples of the target instance are pinned. All the reductions we use are in the direction that small circuits for $Q$ imply small circuits for $Q'$.
+
+\begin{lemma}[Transfer of a hard family]\label{lem:transfer}
+Suppose that for each $n$ there are polynomially many instances of a fixed query $Q$, of size at most $N^{O_Q(1)}$, such that SML circuits of size at most $s$ for all their lineage polynomials yield an SML circuit for $P_n$ of size at most $(s+1)N^{O_Q(1)}$. Then $Q$ satisfies the lower-bound assertion of Theorem~\ref{thm:main}.
+\end{lemma}
+\begin{proof}
+Fix a characteristic-zero field $K$. When a terminal specialization uses algebraic constants, perform it over an algebraic closure of $K$; the original circuits are also circuits over that extension, and the imported lower bound holds there. Take $s$ to be the largest minimum SML circuit size among the constructed lineages. By hypothesis $P_n$ has an SML circuit of size at most $(s+1)N^{O_Q(1)}$. The imported lower bound forces $s\ge 2^{\Omega(N^{\delta_0})}$ for large $N$. Hence at least one of the constructed instances, of size $M\le N^{O_Q(1)}$, needs $2^{M^{\Omega_Q(1)}}$ wires. The sizes of a selected hard instance for each $n$ tend to infinity, since multilinear representatives on a bounded number of bits have bounded-size circuits. This establishes the claimed quantifier order (for each field, a hard family).
+\end{proof}
+
+\section{The safe direction and structural rewritings}
+\begin{proposition}[Symbolic safe evaluation]\label{prop:safe}
+A safe UCQ has polynomial-time constructible polynomial-size SML lineage representatives over every field.
+\end{proposition}
+\begin{proof}
+Run the safe evaluation algorithm of \cite[Algorithm 2 and Sections 4.1--4.2]{ds} with a separate indeterminate for every tuple probability. Ranking uses injective tuple renaming \cite[Proposition 4.2]{ds}. Each recursive call uses only the tuple indeterminates of the relations and tuple restrictions of its subproblem. In the independent join and union steps, different inputs have disjoint relation-symbol sets. In an independent projection, the separator property ensures that instances of the subquery at different separator values use disjoint tuple sets (\cite[Proposition 3.3 and its proof]{ds}). Thus the operations $\prod_i a_i$ and $1-\prod_i(1-a_i)$ in these steps can be performed with disjoint syntactic scopes. The other step is a linear combination given by the CNF-lattice M\"obius formula \cite[Proposition 4.9]{ds}; terms with zero coefficients are not evaluated. It places no disjointness requirement on summands. Maintain this scope invariant also for base cases, and use constants for deterministic or missing tuples. The same recursion with formal variables has polynomially many operations for a fixed safe query. Its polynomial agrees with the lineage on the cube, and is syntactically multilinear by the invariant. The formulas are integer polynomial identities, so the construction works over every field. In particular it does not rely on the inference from accidental probabilistic independence to syntactic disjointness.
+\end{proof}
+
+\begin{proposition}[Lifting the normal-form reductions]\label{prop:struct}
+For each unsafe UCQ $Q$, there exists a forbidden query $d$ in the sense of \cite[Definition 7.2]{ds}, with $d\red Q$.
+\end{proposition}
+\begin{proof}
+We use the structural part of the Dalvi--Suciu proof (\cite[Sections 4, 6 and 7]{ds}), without using their numerical hardness result for forbidden queries. Ranking, shattering, leveling and relation settings are lineage reductions: see Propositions 4.2, 2.9, 6.9 and Lemmas 4.16, 4.18 of \cite{ds}. In particular, the leveling step in the proof of their Theorem 6.3 uses complete leveling followed by selection of an immediately unsafe symbol-component (Proposition 6.14); the other symbol-components can be set false. These operations give algebraic reductions by Definition~\ref{def:red}.
+
+The only additional point is maximal rewriting (\cite[Lemma 4.17]{ds}). Write the CNF-lattice terms of the current query as $d_u$, with M\"obius coefficients $\mu(u,\hat 1)$. A maximal rewrite to an unsafe $d_v$ has $\mu(v,\hat 1)\ne0$. The proof of Lemma 4.17 constructs a query $Q_v$ whose lineage is obtained from the original query by a lineage restriction, and whose probability satisfies
+\begin{equation}\label{eq:rewrite}
+ \Pr(Q_v)=-\sum_{v\le u<\hat 1}\mu(u,\hat 1)\Pr(d_u).
+\end{equation}
+All terms with $u>v$ and nonzero coefficient are safe, by maximality. Formula~\eqref{eq:rewrite} holds on every instance for arbitrary tuple probabilities, and therefore holds for the representatives on the common tuple universe. Solving for $p_{d_v,D}$ uses the nonzero integer $\mu(v,\hat 1)$ as a denominator and polynomial-size SML circuits for the safe terms by Proposition~\ref{prop:safe}. The restriction to obtain $Q_v$ uses an injective tuple map and deterministic additional tuples. This proves the required algebraic reduction for a maximal rewrite.
+
+Lemma 4.20 of \cite{ds} reduces to an immediately unsafe query by maximal rewrites. Their Theorem 6.3 and its proof supply the leveled immediately unsafe query. The well-founded minimality argument of Section 7 gives a forbidden query, and their Theorem 7.3 gives exactly two levels. Each of these choices depends only on the query, not on the data. All the elementary reductions lift as above, and composing the fixed sequence incurs only polynomial overhead.
+
+\end{proof}
+
+The normal forms in \cite[Section 8.1 and Proposition 8.8]{ds} give the following alternatives. The nonhierarchical forbidden query is, up to renaming,
+\[
+ h_0=\exists a,b\; R(a)\land S(a,b)\land T(b).
+\]
+Otherwise the forbidden query is a minimized, symbol-connected disjunction of hierarchical conjunctive components on two levels. The left components are stars with a single left root, the right components stars with a single right root, and the middle components have a root on each side. A Type I side has a unary relation at its root, and its end components have one variable on the opposite side. A Type II side has no unary symbol and its end components have at least two variables on the opposite side. The two sides have uniform types (Propositions 8.6--8.7). The Type I-I dual has the bipartite universal CNF form of \cite[Definition 2.3]{ks}, with a left-to-right clause path. We handle that form directly, including the queries obtained from mixed types below. For Type II-II we use the leveled blocks of \cite[Section 8.4]{ds}.
+
+\paragraph{Eliminating mixed types.}
+For a forbidden query with one Type I side and one Type II side, take the positive universal dual and orient it with its Type I side on the left. Its end and middle components have exactly the forms of \cite[Definition 2.3]{ks}: a Type I end gives a universal two-variable clause with a unary atom, and a Type II end gives a disjunction of universal binary subclauses sharing a root. Symbol-connectedness supplies a left-to-right clause path. The zig-zag construction of \cite[Lemma 2.6 and Appendix A]{ks} produces a Type I-I universal query with such a path. The reduction is a lineage equivalence on the constructed bipartite instances, with an injective correspondence of free tuple bits and deterministic extra tuples (their Lemma A.1). Thus it lifts algebraically, after taking Boolean duals. To use it on arbitrary instances of the existential dual of the output, tag each domain value by its argument side. The output is typed by side: each binary symbol has its first attribute on the left and its second on the right, and each unary symbol has a fixed side. Hence this tagging is an injective tuple renaming preserving all existential witnesses. In the universal convention, pad to the full domain with missing tuples pinned true in absence coordinates. This supplies exactly the bipartite instances required by the zig-zag reduction, with polynomial overhead.
+
+The resulting Type I-I query need not be forbidden. This is immaterial: Section~\ref{sec:type1} uses only its two-variable clause form and the left-to-right path, rather than the minimality properties of a forbidden query. Thus no further structural normalization is needed.
+
+\section{Exact interaction programming}\label{sec:programming}
+We use the same elementary interpolation argument to specify the edge interactions of both terminal constructions. It requires no circuit transformation beyond scalar specialization.
+
+\begin{lemma}[Programming affine products]\label{lem:programming}
+Let $f_i(t)=a_i(t-r_i)$, $1\le i\le q$, be affine polynomials over an infinite field $K$, with $a_i\ne0$ and pairwise distinct $r_i$. For any $w_1,\ldots,w_q\in K$, there are $t_1,\ldots,t_q$ in an algebraic extension of $K$ such that
+\[
+ \prod_{j=1}^q f_i(t_j)=w_i\qquad(1\le i\le q).
+\]
+\end{lemma}
+\begin{proof}
+Choose a monic polynomial $g$ of degree $q$ with $g(r_i)=(-1)^q w_i/a_i^q$. To do so, subtract $T^q$ and interpolate a polynomial of degree at most $q-1$ at the $q$ distinct points. Factor $g(T)=\prod_{j=1}^q(T-t_j)$ over an algebraic closure. Then
+\[
+ \prod_{j=1}^q f_i(t_j)=(-1)^q a_i^q g(r_i)=w_i.
+\]
+\end{proof}
+For the fixed terminal query, $q$ is constant and all our affine functions and desired values have rational coefficients. The programming constants thus lie in a fixed finite extension of $\Q$, independent of $n$. A circuit over any characteristic-zero field remains a circuit over its algebraic closure, where these constants are available and the lower bound for $P_n$ still holds. We use only constants from this extension in the specialization, not division gates or polynomial-factorization computations inside circuits.
+
+\section{Terminal reductions}\label{sec:terminal}
+The remaining queries are $h_0$, unsafe Type I-I queries in the bipartite form (including the zig-zag outputs), and Type II-II forbidden queries. For both block constructions, Lemma~\ref{lem:programming} will supply the OR interaction on Boolean endpoint values. Actual unary bits or aggregated M\"obius states will supply their interpolation weights.
+
+\paragraph{The nonhierarchical case.}
+For $h_0$, use unary tuples $R(i)$ and $T(e)$ on the two sides of $G_n$ and binary tuples $S(i,e)$ on incidences. Pin the binary tuples present. The lineage becomes $\bigvee_{i\in e}x_i y_e$, whose Boolean dual is $H_n$. This is a direct restriction and complementation with linear tuple overhead.
+
+\subsection{Type I-I: three-cell paths}\label{sec:type1}
+Work with the positive universal dual of a Type I-I query, in the form of \cite[Definition 2.3]{ks}. This includes the duals of Type I-I forbidden queries and the outputs of the mixed-type reduction. On a pair of left and right domain elements its clauses give a positive propositional CNF $C(R,T,z)$, where $R,T$ are the unary bits and $z$ denotes the binary bits for that pair. Every clause contains at least one binary bit, and no clause contains both unary bits. Remove redundant clauses. By the left-to-right path criterion of \cite[Definition 2.4]{ks}, $R$ and $T$ are in the same connected component of the primal graph of this CNF. Set symbols of the other components true in absence coordinates, leaving a connected CNF $C$. Each retained clause still contains a binary bit. This removal is just a constant specialization of the dual lineage, not a new query-classification step.
+
+\begin{lemma}[Three-cell block]\label{lem:type1blocks}
+Place a copy of $C$ on each edge of a length-three bipartite path, using distinct binary tuple bits in distinct cells and sharing the unary bit at each common vertex. Write $U,V$ for the outer unary bits and $Y$ for the conjunction of these three cell formulas. There are rational specializations of the other internal tuple bits leaving one binary bit $t$ of the middle cell free, such that the multilinear representatives of the four conditioned functions $Y[U=u,V=v]$ become affine polynomials $f_{uv}(t)$ with nonzero slopes and pairwise distinct roots.
+\end{lemma}
+\begin{proof}
+In the minimized positive CNF of $Y$, all three cells are connected and consecutive cells share a unary bit. No clause of one cell subsumes a clause of another, since each contains a binary bit private to its cell. Hence $Y$ is connected, or equivalently irreducible as a conjunction on disjoint variable sets (\cite[Corollary 8.14]{ds}).
+
+Choose any binary bit $Z$ occurring in the middle cell. Fixing $V$ to either Boolean value affects only the last cell. Its remaining clauses, if any, still contain binary bits private to that cell, so they cannot subsume clauses in the first two cells, nor can they make the formula identically false. The first two cells therefore still connect $U$ to $Z$ in the minimized CNF. Similarly, after fixing $U$, the last two cells connect $Z$ to $V$. Corollary 8.17 of \cite{ds} now makes $Z$ distinguished in the four conditioned functions. In the terminology of Definitions 5.5 and 5.7, via Definition 8.15 and Corollary 5.9 of that paper, their multilinear representatives admit a simultaneous specialization to affine functions with nonzero slopes and distinct roots in the indeterminate for $Z$. The coefficients of these representatives are integers before specialization. The nonvanishing conditions on the slopes and the pairwise root differences are polynomial conditions, so the existence of real distinguishing values implies the existence of rational ones. This proves the lemma.
+\end{proof}
+
+For $G=G_n$, replace each edge $ij$ by four length-three paths from the left vertex $i$ to the right vertex $j$, each with a fresh right vertex followed by a fresh left vertex in its interior. The resulting graph is bipartite. In the universal dual query use the unary tuple bits at the vertices of this graph and the binary tuple bits at its edges, with one cell per edge. All binary tuples at other pairs, including pairs outside the two typed sides, are pinned true in absence coordinates. Any unused unary tuples can also be pinned true. Since every universal clause contains a binary atom, groundings outside the selected cells are then automatically true. The remaining condition is exactly the conjunction of the path-block formulas. In the original existential instance the omitted tuples are absent; alternatively one can use the full polynomial-size ground universe with pinned bits as in Section 2.
+
+Conditioning on the original endpoint bits leaves the path blocks with disjoint internal tuple sets, so their conditional multilinear extensions multiply. By Lemma~\ref{lem:type1blocks}, each path supplies the same four affine functions $f_{uv}(t)$ after rational specialization. Apply Lemma~\ref{lem:programming} to the four functions with target values $w_{uv}=u\lor v$. The four distinguished bits on the paths of an original edge are set to the four resulting constants. The effective interaction is exactly OR. For fixed Boolean original endpoint bits, the specialized dual lineage is therefore the vertex-cover indicator of $G_n$. Only the original unary endpoint indeterminates remain, and the specialized polynomial is multilinear, so it is $P_n$ by \eqref{eq:interp}. The sparse instance has $O_Q(N)$ tuples; any ambient-domain padding or inverse zig-zag mapping incurs only polynomial overhead. No Type I-specific leveling or forbidden-query block theorem is needed.
+
+\subsection{Type II-II: regular and dangling blocks}\label{sec:type2}
+Here neither side has unary endpoint tuples. We use the blocks of Dalvi and Suciu \cite[Section 8.4]{ds} as a black box. The endpoint states arise from M\"obius inversion rather than actual tuple bits. Their regular blocks supply an exact OR interaction on two classes of states. A Boolean restriction in a single dangling block at each vertex supplies the two aggregate interpolation weights; no distinguished variable for the dangling families is needed.
+
+\paragraph{The block input.}
+Fix a forbidden Type II-II query $d$. Use the extra leveling of \cite[Section 8.4.1]{ds}, which gives a UCQ $d^L$ with $d^L\red d$ by their Proposition 6.9. In their notation, $d^L=d^{0*}\lor d^{**}\lor d^{*0}$, with no $00$-level relation symbols. Let $\widehat L,\widehat R$ be the CNF lattices of the split queries $Q^{0*}=\sigma_X(d^{0*})$ and $Q^{*0}=\sigma_Y(d^{*0})$ (Definition 8.20 and equation (40) of \cite{ds}). Put
+\[
+ L=\{u<\hat1:\mu_{\widehat L}(u,\hat1)\ne0\},\qquad
+ R=\{v<\hat1:\mu_{\widehat R}(v,\hat1)\ne0\},
+\]
+and write $\gamma_u=-\mu_{\widehat L}(u,\hat1)$, $\eta_v=-\mu_{\widehat R}(v,\hat1)$.
+
+\begin{lemma}[Type II block input; consequence of Dalvi--Suciu]\label{lem:blocks}
+For every bipartite graph $G=(X,Y,E)$ and fixed positive slice counts $s,s_L,s_R$, their construction gives an instance $D$ of $d^L$ of size $O_Q(|X|+|Y|+|E|)$, with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item There are $s$ regular slices per edge, $s_L$ left dangling slices per left vertex and $s_R$ right dangling slices per right vertex. Their tuple sets are disjoint. In tuple-absence coordinates, the dual lineage polynomial $F_D(z)=1-p_{d^L,D}(1-z)$ satisfies
+\begin{equation}\label{eq:partition}
+ F_D=\sum_{\sigma:X\to L,\,\tau:Y\to R}
+ \prod_{i\in X}\gamma_{\sigma(i)}L_{i,\sigma(i)}
+ \prod_{j\in Y}\eta_{\tau(j)}R_{j,\tau(j)}
+ \prod_{ij\in E}B_{ij,\sigma(i),\tau(j)}.
+\end{equation}
+Here $B,L,R$ are products of the corresponding single-slice local dual-lineage polynomials, evaluated on their separate copies of the tuple variables.
+\item There are rational substitutions in the regular single-slice polynomials leaving one distinguished tuple-absence variable $t$, giving affine functions $f_{uv}(t)$ for $(u,v)\in L\times R$, all with nonzero slopes and pairwise distinct roots. The substitutions can be made independently in each regular slice.
+\item The Boolean functions on a single dangling slice are those in equation (43) of \cite{ds}:
+\[
+ Y_{u\cdot}=Y_u^{0*}\land Y^{**}\land Y^{*0},\qquad
+ Y_{\cdot v}=Y^{0*}\land Y^{**}\land Y_v^{*0},
+\]
+where $Y_u^{0*}$ is the dual lineage of $d_u^{0*}$ on the slice, and the other factors denote the corresponding duals of the leveled subqueries. A slice has one tuple per leveled symbol. In a left dangling slice, setting the absence bits of all symbols whose first level is positive to one leaves precisely $Y_u^{0*}$; the right analogue sets those whose second level is positive to one.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Justification from \cite{ds}]
+The instance and its disjoint tuple sets are those of Section 8.4.1. The regular slices join designated level-zero endpoints through fresh positive-level interiors; a dangling slice replaces one endpoint by a fresh private constant. The construction takes the slice counts as parameters, and the event identities of Lemmas 8.18 and 8.22--8.24 are proved for those counts. The counts chosen later for the numerical interpolation are not hypotheses of the factorization.
+
+For clarity, \eqref{eq:partition} is the ungrouped version of Proposition 8.29, without the requirement that different copies use the same probability parameters. To see it, let $Z$ indicate that $d^L$ is false in a possible world, and let $E_{i,u},E_{j,v}$ be the absence events of Definition 8.21 at the designated endpoints. On worlds with $Z=1$, the split queries at these endpoints are false. The split-query CNF identities give
+\[
+ \sum_{u\in L}\gamma_u\one_{E_{i,u}}=1,
+ \qquad \sum_{v\in R}\eta_v\one_{E_{j,v}}=1.
+\]
+Indeed the coefficients are those of the complement formula, since $-\sum_{u<\hat1}\mu_{\widehat L}(u,\hat1)=1$, and similarly on the right. Multiplying all these identities by $Z$ gives a pointwise identity, also valid when $Z=0$. Upon expanding, Lemma 8.24 identifies each event $Z\land\bigwedge_i E_{i,\sigma(i)}\land\bigwedge_j E_{j,\tau(j)}$ with the conjunction of the local block events (the terms of Corollary 8.25). Their indicators in absence coordinates have multilinear representatives given by the local formulas $Y_{uv},Y_{u\cdot},Y_{\cdot v}$ of equation (43), on the respective slices. Since the tuple scopes are disjoint, taking multilinear representatives gives \eqref{eq:partition}. This argument uses the block-event identities on possible worlds, not equality of the probabilities of isomorphic tuples. In particular every copy retains its own parameters.
+
+Propositions 8.31 and 8.42 give the distinguished-variable property for the regular family. Definition 5.7 and the characterization in Section 5.2 give a specialization of the other variables making the remaining affine functions nondegenerate. The choices can be rational: the nonvanishing conditions on the slopes and pairwise root differences hold on a nonempty open set, so a rational point suffices. This proves (ii). Part (iii) follows from the block definitions and equation (43): $d_u^{0*}$ uses only first-level-zero symbols, whereas each component of $d^{**}$ and $d^{*0}$ contains a symbol of positive first level. Setting all tuples of the latter symbols absent makes those two subqueries false. The corresponding assertion on the right is symmetric. The tuple count follows because each slice has query-dependent constant size. If the construction starts with all pairs of endpoints, omit the regular slices on nonedges by setting their tuples absent, which gives unit factors in \eqref{eq:partition}; they need not be included in the instance. The identities have integer coefficients and remain valid over characteristic-zero extension fields.
+\end{proof}
+
+We will use two distinct coatoms on each side. Here is the justification that they exist. The CNF of the split query on the left is a conjunction of disjunctions of connected two-variable components, as in equation (40) and the discussion following Definition 8.20 of \cite{ds}. Distinct irredundant clauses correspond to coatoms, and every coatom has M\"obius coefficient $-1$. Suppose this CNF had only one irredundant clause. Then the split query would be equivalent to a union of connected two-variable CQs. Choose a minimized left Type II component $c$, with one left root and at least two right variables. Level its left root at zero and its right variables at distinct positive levels, and split its left root. The resulting canonical database satisfies the split query and consists of disjoint two-variable pieces. If the split query were equivalent to such a union, it would already hold on one of the pieces. Thus some split leveled component maps homomorphically into that piece. Forgetting the levels and gluing the split root copies (which map to the same left element) gives a homomorphism from an original component $c'$ into a proper two-variable subquery of $c$. If $c'\ne c$, this makes $c$ redundant in the original disjunction; if $c'=c$, it contradicts minimality of $c$. Thus the split query has at least two coatoms, which belong to $L$. The right side is symmetric.
+
+\paragraph{Aggregating endpoint states.}
+Choose a coatom $u_*$ of $\widehat L$ and a coatom $v_*$ of $\widehat R$. Define $b_L(u)=0$ for $u=u_*$ and $b_L(u)=1$ otherwise; define $b_R$ using $v_*$ in the same way. This is the grouping of states used in \cite[Section 8.4.5, after equation (42)]{ds}. We now realize Boolean interpolation weights for these classes by restricting a single dangling slice.
+
+In a left dangling slice, first make the restriction in part (iii) of Lemma~\ref{lem:blocks}, leaving the local functions $A_u=Y_u^{0*}$, viewed as functions of the remaining absence bits. We use two facts about this family:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item The absence events of distinct coatoms are incomparable, even on the single slice. Indeed, their queries are incomparable disjunctions of two-variable components, and a slice has one tuple for each leveled symbol. The argument of \cite[Lemma 8.23]{ds} witnesses a failed containment by the tuples of a single two-variable component in one slice. These witnesses for left events use only the first-level-zero symbols.
+\item On any Boolean assignment on which at least one coatom absence event holds, $\sum_{u\in L}\gamma_u A_u=1$. This is the complement of the split-query CNF identity. The query associated with a lattice element is the disjunction of its generating clauses, so the corresponding absence event is their intersection. M\"obius inversion expresses the indicator of the union of the coatom absence events as $\sum_{u<\hat1}(-\mu(u,\hat1))A_u$; restricting this identity to a slice gives the assertion, with zero coefficients omitted.
+\end{enumerate}
+In particular, choose a second coatom $u'\ne u_*$. There is a Boolean assignment of the remaining bits for which $A_{u'}=1$ and $A_{u_*}=0$. All these local functions are monotone in the absence bits. Change zero bits to one, one at a time, until $A_{u_*}$ first becomes one (the all-one assignment satisfies every absence event). Fix all bits other than the one changed at this step and call that bit $t$. Then the restricted functions have
+\[
+ A_{u_*}(t)=t,\qquad A_{u'}(t)=1
+ \qquad(t\in\{0,1\}).
+\]
+These are identities also for their multilinear representatives in $t$. Since $\gamma_{u_*}=1$ and the second coatom is always true, (b) yields
+\[
+ \sum_{u:b_L(u)=0}\gamma_u\mrep{A_u}(t)=t,
+ \qquad
+ \sum_{u:b_L(u)=1}\gamma_u\mrep{A_u}(t)=1-t.
+\]
+Here the hats denote the local representatives after all the restrictions just described. The second equality follows by subtracting the first from the total sum, which is identically one in $t$. Substituting $t=1-x_i$ supplies weights $1-x_i$ and $x_i$ for the two classes at vertex $i$. The same construction at each right vertex $j$ supplies weights $1-y_j,y_j$ for the classes of $b_R$. In particular each surviving indeterminate replaces exactly one actual tuple-absence bit, and different vertices use disjoint slices. No assumptions on roots of dangling-block polynomials were used.
+
+\paragraph{Specializing the regular blocks.}
+Set $q=|L||R|$ and take $q$ regular slices per edge and one dangling slice per vertex. After the rational regular-block substitutions of Lemma~\ref{lem:blocks}, use Lemma~\ref{lem:programming} for the $q$ functions $f_{uv}$ with target values
+\[
+ B^*_{uv}=b_L(u)\lor b_R(v).
+\]
+Use the resulting $q$ constants on the regular slices of every edge, so that $B_{ij,u,v}=B^*_{uv}$. On the dangling slices make the restrictions and affine substitutions above. In the resulting \eqref{eq:partition}, the edge factors depend only on the Boolean classes. Group assignments of the abstract states according to these classes, summing each dangling factor together with its M\"obius coefficient inside its class. The aggregate weight identities give exactly
+\begin{equation}\label{eq:bool-state}
+ \sum_{a\in\{0,1\}^X,\,b\in\{0,1\}^Y}
+ \prod_{i\in X}x_i^{a_i}(1-x_i)^{1-a_i}
+ \prod_{j\in Y}y_j^{b_j}(1-y_j)^{1-b_j}
+ \prod_{ij\in E}(a_i\lor b_j)=P_G(x,y).
+\end{equation}
+The last equality is the multilinear interpolation formula \eqref{eq:interp} for $H_G$. Thus with $G=G_n$ we recover $P_n$ exactly from one dual lineage by allowed specializations. The slice counts are fixed by the query, so the block-stage instance has $O_Q(N)$ tuples. All symbolic substitutions use distinct tuple bits; edge programming uses only constants. Composing with the lineage reduction from $d^L$ to $d$ completes Type II-II.
+
+\section{Conclusion of the dichotomy and consequences}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The safe case is Proposition~\ref{prop:safe}. For an unsafe query $Q$, Proposition~\ref{prop:struct} gives $d\red Q$ for a forbidden query $d$. The mixed cases reduce to the bipartite Type I-I form by the zig-zag transformation in Section 3. Section~\ref{sec:terminal} handles $h_0$, that Type I-I form, and Type II-II forbidden queries, using Lemma~\ref{lem:programming} for the two block constructions. Each terminal construction recovers $P_n$ from a single lineage by scalar and affine substitutions and duality as needed. The auxiliary query changes in those constructions and the structural reductions of Proposition~\ref{prop:struct} express the required lineage in terms of polynomially many lineages of $Q$ with polynomial overhead. Apply the terminal transformation after composing those reductions; Lemma~\ref{lem:transfer} gives the result. This proves the lower-bound assertion over characteristic zero, under the circuit lower-bound input stated in Section 1.
+\end{proof}
+\begin{proof}[Proof of Corollary~\ref{cor:dd}]
+Translate a d-D into an SML circuit by replacing AND with multiplication, deterministic OR with addition, and NOT with $1-u$. Determinism makes addition agree with OR on Boolean inputs over any field; decomposability guarantees disjoint scopes at multiplication gates. Binarization and translation have linear wire overhead. The result is multilinear and agrees with the lineage on the cube, so is its multilinear representative. The characteristic-zero lower bound now applies. A d-DNNF is a special case.
+\end{proof}
+
+\paragraph{Unrestricted lower bounds.}
+The structural algebraic reductions also preserve small unrestricted arithmetic circuits; for this conclusion the safe terms still have polynomial-size SML circuits. The terminal scalar and affine substitutions and duality also preserve small unrestricted circuits, over the same characteristic-zero extension fields if necessary. Therefore the weaker bound for $P_n$ of \cite[Proposition 5]{hn},
+\[
+ \log s=\Omega\!\left(\frac{(\log N)^2}{(\log\log N)^2}\right),
+\]
+transfers to worst-case lineage representatives of every unsafe UCQ over characteristic zero, even for unrestricted arithmetic circuits. The lower bound dominates the polynomial overhead in the reductions, and $M\le N^{O_Q(1)}$ yields the same asymptotic form in $M$. In particular the qualitative superpolynomial d-D consequences already follow from that unrestricted bound, while the new SML bound supplies the stretched-exponential strengthening. For this paragraph the imported unrestricted lower bound has the dependence on Hrube\v{s}'s reduction and OpenAI's Hamiltonian-cycle result described in \cite{hn}.
+
+\paragraph{Relation to counting and knowledge compilation.}
+The classical theorem classifies the exact evaluation of a single number; the size theorem classifies the representation of an entire value table. In the unsafe case the lower bound rules out small representations even if finding them is allowed unlimited computation. The safe-side construction permits signed M\"obius sums, so the argument does not establish that safe UCQs admit compact d-D representations. The distinction can be summarized as follows (all lower bounds refer to worst-case families of instances of a fixed query):
+\begin{center}
+\begin{tabular}{@{}p{0.38\textwidth}p{0.22\textwidth}p{0.30\textwidth}@{}}
+\toprule
+Problem or representation & Safe & Unsafe\\
+\midrule
+Exact probabilistic evaluation & PTIME & $\#\mathrm{P}$-hard \cite{ds}\\
+SML size, characteristic zero & Polynomial & $2^{M^{\Omega_Q(1)}}$\\
+d-D size & General upper-bound question & $2^{M^{\Omega_Q(1)}}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+No result about the complexity of uniform model counting is needed here.
+
+\paragraph{Dependence on the characteristic.}
+The restriction to characteristic zero in the unsafe direction of Theorem~\ref{thm:main} is essential for the classical safe/unsafe criterion. Cancellation of integer coefficients in positive characteristic is not merely an obstacle to the reductions above: it can lead to small SML circuits for unsafe queries.
+\begin{proposition}[Characteristic-dependent succinctness]\label{prop:char-example}
+For every prime $p$ there is a fixed unsafe Boolean UCQ whose multilinear lineage representatives have polynomial-time constructible polynomial-size SML circuits over every field of characteristic $p$. Over characteristic zero these representatives require stretched-exponential SML size in the worst case, by Theorem~\ref{thm:main}. The same lower bound holds for d-Ds.
+\end{proposition}
+\begin{proof}
+Use the $p+1$ constituent queries of $h_p$ from Monet's family \cite[Definitions 3.1--3.2]{monet}, with distinct unary symbols $R,T$ and binary symbols $S_1,\ldots,S_p$:
+\[
+ q_0=\exists a,b\;R(a)\land S_1(a,b),\quad
+ q_p=\exists a,b\;S_p(a,b)\land T(b),
+\]
+\[
+ q_j=\exists a,b\;S_j(a,b)\land S_{j+1}(a,b)
+ \qquad(1\le j<p).
+\]
+Let $Q_p=\varphi(q_0,\ldots,q_p)$, where $\varphi(a)$ indicates that at least two of its inputs are true. Equivalently, $Q_p=\bigvee_{0\le i<j\le p}(q_i\land q_j)$ is a UCQ, by renaming existential variables apart in each conjunction. Its Boolean combination is monotone and has Euler characteristic
+\[
+ e(\varphi)=\sum_{j=2}^{p+1}(-1)^j\binom{p+1}{j}=p\ne0
+ \qquad\text{over the integers}.
+\]
+Thus $Q_p$ is unsafe by the monotone $\mathcal H$-query classification \cite[Corollary 3.9]{monet}.
+On Boolean inputs, interpreting truth values as integers, we have the pointwise identity
+\[
+ \varphi(a)=\sum_{i=0}^{p}\left(\bigvee_{j\ne i}a_j\right)
+       -p\left(\bigvee_{j=0}^{p}a_j\right).
+\]
+Indeed, the sum counts zero, $p$, or $p+1$ true proper disjunctions according as the number of true inputs is zero, one, or at least two. Substituting the query truth values and taking multilinear representatives over a field of characteristic $p$ eliminates the last term. On every instance $D$ this gives
+\[
+ p_{Q_p,D}=\sum_{i=0}^{p}p_{\bigvee_{j\ne i}q_j,D}.
+\]
+Each proper subdisjunction ignores a constituent of $h_p$ and has polynomial-time constructible OBDDs by \cite[Proposition 3.7]{monet}. The read-once decision expansion gives d-Ds of polynomial size, and the field-independent simulation above gives SML circuits for their multilinear representatives. Their sum is SML and has polynomial size since the query is fixed. The characteristic-zero and d-D lower bounds follow from Theorem~\ref{thm:main} and Corollary~\ref{cor:dd}, respectively.
+\end{proof}
+For $p=2$, the Boolean combination is simply majority on the three constituents of $h_2$. Its lineage polynomial in characteristic two is the sum of the three pairwise-disjunction lineage polynomials. Thus the same monotone query family separates characteristic-two SML size from characteristic-zero SML size and d-D size. The polynomial upper bound and the classical unsafety of these examples are independent of the imported circuit lower bounds. The proposition does not give a complete characteristic-dependent classification of UCQs.
+
+\paragraph{Proof scope and attribution.}
+The new argument lifts the classical database reductions to polynomial identities, programming regular edge blocks by Lemma~\ref{lem:programming} and interpreting the M\"obius expansion through two classes of endpoint states. The Boolean restrictions of dangling slices and their aggregate weights are the additional ingredient needed to retain one distinct symbolic tuple per original vertex. The structural reductions and the initial affine specializations use rational constants; the final regular-block programming can use a fixed algebraic extension of $\Q$. All slice counts are fixed. The main imported database inputs are the safe algorithm and normal-form reductions of \cite{ds}, their distinguished-variable criterion (Corollary 8.17) for the three-cell Type I construction, their Type II-II block factorization and regular-block distinguished-variable results in Section 8.4, and the zig-zag lineage reduction of \cite{ks} for mixed types. Lemma~\ref{lem:type1blocks} establishes the Type I block property directly; Lemma~\ref{lem:blocks} states the Type II input with independent parameters on all slices. We do not re-establish the imported structural and block theorems or the arithmetic lower bound of \cite{hn}. The references specify the extended author versions used for theorem numbering. Independent checking of these source interfaces and historical priority remains necessary.
+
+\section{Self-join-free conjunctive queries and $\mathcal H$-queries}\label{sec:two}
+For two classes of queries we determine exactly which queries have polynomial-size d-D lineages: the self-join-free conjunctive queries, and the $\mathcal H$-queries of Monet~\cite{monet}, which include nonmonotone queries outside the scope of Theorem~\ref{thm:main}. For $\mathcal H$-queries this answers the question posed as Open Problem~2 in~\cite[Section 7]{monet}. The lower bounds are short reductions to the lineages of the queries $h_0$ and $h_k$, for which \cite[Lemma 19]{hn} gives lower bounds over every field; they do not use the reductions behind Theorem~\ref{thm:main}. Like that theorem, they rely through~\cite{hn} on the results of~\cite{hc}. The Euler-characteristic identity used for $\mathcal H$-queries also classifies the complexity of exact evaluation and of counting for $\mathcal H$-queries, independently of any circuit lower bound.
+
+\paragraph{Queries.} A Boolean conjunctive query is \emph{self-join-free} if its atoms have pairwise distinct relation symbols, and \emph{hierarchical} if for every two variables the sets of atoms containing them are nested or disjoint. With unary relations $R,T$ and binary relations $S_1,S_2,\ldots$, for $k\ge1$ let
+\begin{align*}
+ h_{k,0}&=\exists a,b\;R(a)\land S_1(a,b),\\
+ h_{k,j}&=\exists a,b\;S_j(a,b)\land S_{j+1}(a,b)\qquad(1\le j<k),\\
+ h_{k,k}&=\exists a,b\;S_k(a,b)\land T(b),
+\end{align*}
+and $h_k=h_{k,0}\lor\cdots\lor h_{k,k}$. These are the constituents $q_0,\ldots,q_k$ used in Proposition~\ref{prop:char-example}. Following Monet~\cite[Definitions 2.2, 3.1 and 3.2]{monet}, for a Boolean function $\varphi$ on $\{0,1\}^V$ with $V=\{0,\ldots,k\}$, not necessarily monotone, the \emph{$\mathcal H$-query} $Q_\varphi$ is $\varphi(h_{k,0},\ldots,h_{k,k})$, and the \emph{Euler characteristic} of $\varphi$ is
+\[
+ e(\varphi)=\sum_{a\in\{0,1\}^V}(-1)^{|a|}\varphi(a),
+\]
+where $|a|$ is the number of ones of $a$. For example, $h_k$ is the $\mathcal H$-query of the disjunction, whose Euler characteristic is $-1$. The queries $h_0$ and $h_k$ are the basic hard queries for probabilistic evaluation~\cite{ds}, and the lower bounds of this section start from them.
+\begin{lemma}[{\cite[Lemma 19]{hn}}]\label{lem:hk}
+Let $Q$ be $h_0$ or $h_k$ for some $k\ge1$. There are instances $D$ with $M=|D|\to\infty$ on which every d-D for $\Lin(Q,D)$ has size $2^{M^{\Omega(1)}}$. The same lower bound holds for SML circuits computing $p_{Q,D}$ over every field.
+\end{lemma}
+\begin{theorem}[d-D dichotomies]\label{thm:two}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item The lineages of a hierarchical Boolean self-join-free conjunctive query are read-once formulas computable in polynomial time, and in particular have d-Ds of linear size.
+\item The lineages of an $\mathcal H$-query $Q_\varphi$ with $e(\varphi)=0$ have d-Ds computable in polynomial time.
+\end{enumerate}
+For every other Boolean self-join-free conjunctive query and every other $\mathcal H$-query $Q$, there are instances $D$ with $M\to\infty$ on which every d-D for $\Lin(Q,D)$ has size $2^{M^{\Omega_Q(1)}}$. The same lower bound holds for SML circuits computing $p_{Q,D}$, over every field for conjunctive queries and over every field whose characteristic does not divide $e(\varphi)$ for $\mathcal H$-queries.
+\end{theorem}
+Part (a) is due to Olteanu and Huang~\cite{oh}; writing each disjunction $f\lor g$ of a read-once formula as $\neg(\neg f\land\neg g)$ turns it into a d-D without $\lor$-gates. Part (b) is Monet's theorem~\cite[Theorem 5.2]{monet}. The lower bounds reduce to Lemma~\ref{lem:hk}: the lineages of $h_0$ are restrictions of those of every nonhierarchical self-join-free query, and the identity~\eqref{eq:h-euler} below expresses the lineage of $h_k$ through that of $Q_\varphi$ on the same instance whenever $e(\varphi)\ne0$. For conjunctive queries the SML bound in characteristic zero is also a case of Theorem~\ref{thm:main}. The d-D bounds for conjunctive queries and for $\mathcal H$-queries with $e(\varphi)$ odd use only the characteristic-two bound \cite[Theorem 1]{hn}. For even $e(\varphi)$ they use \cite[Theorem 4]{hn} in characteristic zero. With \cite[Proposition 5]{hn} in their place, the same reductions give d-D lower bounds of the form $\exp(\Omega((\log M)^2/(\log\log M)^2))$.
+
+\paragraph{An Euler-characteristic identity.} For $J\subseteq V$ let $h_J=\bigvee_{j\in J}h_{k,j}$, so that $h_V=h_k$ and $h_\varnothing$ is false. Expanding $\varphi$ as a multilinear polynomial in the variables $1-a_j$ gives integers $c_J$ with
+\[
+ \varphi(a)=\sum_{J\subseteq V}c_J\prod_{j\in J}(1-a_j)\quad(a\in\{0,1\}^V),\qquad c_V=\sum_{a}(-1)^{|a|}\varphi(a)=e(\varphi).
+\]
+The formula for $c_V$ is M\"obius inversion on the Boolean lattice; compare~\cite[Proposition 5.10]{ams}. Since $\prod_{j\in J}(1-a_j)=1-\bigvee_{j\in J}a_j$, on every instance $D$ we have
+\begin{equation}\label{eq:h-euler}
+ \Lin(Q_\varphi,D)=e(\varphi)\bigl(1-\Lin(h_k,D)\bigr)+\sum_{J\subsetneq V}c_J\bigl(1-\Lin(h_J,D)\bigr)
+\end{equation}
+as integer-valued functions on $\{0,1\}^D$. The identity is linear, so it passes to multilinear representatives and to probabilities. For $J\ne V$ the query $h_J$ is an $\mathcal H$-query whose Boolean function ignores an input, so its lineages have OBDDs computable in polynomial time~\cite[Proposition 3.7]{monet}, as a consequence of~\cite{fo}. Expanding each decision node on a bit $z$ with children $f_0,f_1$ as $(\neg z\land f_0)\lor(z\land f_1)$ turns an OBDD into a d-D, and the simulation in the proof of Corollary~\ref{cor:dd} then gives an SML circuit for $p_{h_J,D}$ over any field with linear overhead. In particular $\Pr(h_J)$ is computable in polynomial time for $J\ne V$.
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{thm:two}]
+Let $Q$ be self-join-free and not hierarchical. Then there are variables $a,b$ and atoms $A_1,A_2,A_3$ of $Q$ such that $A_1$ contains $a$ but not $b$, $A_2$ contains both, and $A_3$ contains $b$ but not $a$. Let $D$ be an instance of $h_0$, over the relations $R,S,T$, and fix a domain value $c$. For domain values $i,j$, let $\theta_{i,j}$ assign $i$ to $a$, $j$ to $b$ and $c$ to every other variable. Let $D'$ consist of the tuples $A_1\theta_{i,j}$ for $R(i)\in D$, which do not depend on $j$, the tuples $A_3\theta_{i,j}$ for $T(j)\in D$, which do not depend on $i$, and the tuples $A\theta_{i,j}$ for $S(i,j)\in D$ and every atom $A$ of $Q$ other than $A_1$ and $A_3$. Tuples of different atoms are distinct because $Q$ is self-join-free, so $|D|\le|D'|\le|Q|\cdot|D|$, where $|Q|$ is the number of atoms. If an assignment $\theta$ maps every atom of $Q$ to a tuple of $D'$, then $A_2\theta=A_2\theta_{i,j}$ for some $S(i,j)\in D$, so $\theta(a)=i$ and $\theta(b)=j$, and $\theta$ takes the value $c$ elsewhere because every tuple of $D'$ carries $c$ in the positions of the other variables. Conversely $\theta_{i,j}$ maps every atom to a tuple of $D'$ exactly when $R(i)$, $S(i,j)$ and $T(j)$ belong to $D$. Hence, after the tuples of the atoms other than $A_1,A_2,A_3$ are pinned to one, $\Lin(Q,D')$ becomes $\Lin(h_0,D)$ with $A_1\theta_{i,j}$, $A_2\theta_{i,j}$ and $A_3\theta_{i,j}$ in the roles of $R(i)$, $S(i,j)$ and $T(j)$. Pinning preserves d-Ds and SML circuits, so Lemma~\ref{lem:hk} for $h_0$ gives the lower bounds for $Q$.
+
+Let now $e(\varphi)\ne0$ and work over a field whose characteristic does not divide $e(\varphi)$. On every instance $D$ of $h_k$, the identity \eqref{eq:h-euler} gives
+\[
+ e(\varphi)\bigl(1-p_{h_k,D}\bigr)=p_{Q_\varphi,D}-\sum_{J\subsetneq V}c_J\bigl(1-p_{h_J,D}\bigr),
+\]
+and each of the $2^{k+1}-1$ subtracted terms has an SML circuit of size polynomial in $|D|$. So an SML circuit of size $s$ for $p_{Q_\varphi,D}$ yields one of size $s+|D|^{O(1)}$ for $p_{h_k,D}$, and Lemma~\ref{lem:hk} for $h_k$ gives the lower bound for SML circuits. The simulation in the proof of Corollary~\ref{cor:dd}, over $\F_2$ if $e(\varphi)$ is odd and over $\Q$ otherwise, transfers it to d-Ds for $\Lin(Q_\varphi,D)$.
+\end{proof}
+
+\paragraph{The role of the characteristic.} If the characteristic of a field divides $e(\varphi)$, then the first term of \eqref{eq:h-euler} vanishes over that field, and the remaining terms give SML circuits of polynomial size for $p_{Q_\varphi,D}$. So over a field $K$ the lineage representatives of $Q_\varphi$ have polynomial-size SML circuits exactly when $e(\varphi)$ vanishes in $K$. Proposition~\ref{prop:char-example} is the case of a monotone $\varphi$ with $e(\varphi)=p$.
+
+\paragraph{Comparison with weaker representations.} For self-join-free conjunctive queries, the hierarchical criterion was known for OBDDs and FBDDs~\cite{oh},~\cite[Theorem 5.8]{js}, and for decision-DNNFs it follows from the lower bound $2^{\Omega(\sqrt n)}$ of~\cite[Section 3]{blrs} for the lineages of $h_0$ at domain size $n$, by the restriction in the proof of Theorem~\ref{thm:two}. For $\mathcal H$-queries the criterion depends on the representation.
+\begin{center}
+\begin{tabular}{@{}l@{\qquad}l@{}}
+\toprule
+Representation & Polynomial-size lineages exactly when\\
+\midrule
+OBDD, FBDD, decision-DNNF & $\varphi$ ignores some input\\
+d-D & $e(\varphi)=0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first row combines~\cite[Proposition 3.7]{monet} with the lower bound $2^{\Omega(\sqrt n)}$ of~\cite[Theorem 3.10]{blrs}, and the second combines~\cite[Theorem 5.2]{monet} with Theorem~\ref{thm:two}. The two criteria differ for every $k\ge2$, for instance for the function on $\{0,1\}^3$ accepting $000$, $100$, $110$ and $111$. We do not know the criterion for d-DNNFs: the lower bound of Theorem~\ref{thm:two} applies to them, but the construction of~\cite{monet} uses negation at internal gates.
+
+\paragraph{Counting.} The identity \eqref{eq:h-euler} also classifies the exact evaluation of $\mathcal H$-queries, with no use of circuit lower bounds. Taking expectations in \eqref{eq:h-euler} over a tuple-independent database expresses $\Pr(Q_\varphi)$ as $e(\varphi)(1-\Pr(h_k))$ plus terms computable in polynomial time. So $\Pr(Q_\varphi)$ is computable in polynomial time if $e(\varphi)=0$, and otherwise $\Pr(h_k)$ is obtained from one evaluation of $\Pr(Q_\varphi)$ on the same database. Evaluating $\Pr(h_k)$ is \#P-hard~\cite[Example 4.6]{ds}, so evaluating $\Pr(Q_\varphi)$ is \#P-hard under polynomial-time Turing reductions whenever $e(\varphi)\ne0$. This is the statement asked for in~\cite[Open Problem 1]{monet}, where it is proved for monotone $\varphi$ and some further cases~\cite[Corollary 3.9 and Proposition 6.4]{monet}. The argument is short, and we do not know whether it has been recorded before. Since the reduction keeps the database and its probabilities, the same classification holds for counting the sub-instances that satisfy $Q_\varphi$, with \#P-completeness when $e(\varphi)\ne0$, because that problem is \#P-hard for $h_k$. This follows from a theorem of Kenig and Suciu~\cite[Theorem 2.9]{ks}, since the dual of $h_k$ is a final query of type I in their sense. It also follows from the subdivision identity below, a variant of~\cite[Lemma 20]{hn} in which every internal tuple has probability $1/2$ and the path length varies.
+
+For a graph $G$ and $d\ge1$, write $G_d$ for $G$ with every edge replaced by a path of $d$ edges through new vertices. If $p$ is even, then $G_p$ is bipartite with the vertices of $G$ on one side $X$. Let $D_k(G_p)$ be the instance of $h_k$ with tuples $R(i)$ for $i\in X$, $T(j)$ for $j$ on the other side, and $S_\ell(i,j)$ for the edges $(i,j)$ of $G_p$ and $1\le\ell\le k$. A sub-instance falsifies $h_k$ exactly when, for every edge $(i,j)$, no two consecutive tuples of the path $R(i),S_1(i,j),\ldots,S_k(i,j),T(j)$ are both present. So the sub-instances of $D_k(G_p)$ falsifying $h_k$ are the independent sets of $G_{p(k+1)}$, with the tuples as vertices~\cite[Section 9]{hn}.
+\begin{lemma}[Subdivision identity]\label{lem:subdivision}
+Let $G$ be a graph with vertex set $W$ and edge set $E$ of size $m\ge1$, let $k\ge1$, and put $\mathcal P_m=\{2,4,\ldots,2m+2\}$. For $x\in\{0,1\}^W$, let $\iota_G(x)\in\{0,1\}$ indicate that $\{u:x_u=1\}$ is independent in $G$, and let $I_d(x)$ be the number of independent sets of $G_d$ that agree with $x$ on $W$. There are rationals $\beta_p$, depending only on $k$, $m$ and $p$ and computable in time polynomial in $k$ and $m$, such that for every $x\in\{0,1\}^W$
+\begin{equation}\label{eq:h-path-interpolation}
+ \iota_G(x)=\sum_{p\in\mathcal P_m}\beta_p\,I_{p(k+1)}(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $U=\bigl(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\bigr)$, with rows and columns indexed by $\{0,1\}$, so that an entry of $U$ is zero exactly when both of its indices are one. Summing over the internal vertices of each path gives $I_d(x)=\prod_{uv\in E}(U^d)_{x_ux_v}$. Since $U^2=U+I$, induction gives $U^d=F_dU+F_{d-1}I$ with the Fibonacci numbers $F_0=0$, $F_1=1$. Put $z_d=F_{d-1}/F_d$ and
+\[
+ R_x(z)=\prod_{uv\in E}(U+zI)_{x_ux_v}.
+\]
+This is a polynomial in $z$ of degree at most $m$ with $R_x(0)=\iota_G(x)$ and $I_d(x)=F_d^mR_x(z_d)$. Consecutive Fibonacci numbers are coprime and $F_d$ is strictly increasing for $d\ge2$, so the $m+1$ points $z_{p(k+1)}$ with $p\in\mathcal P_m$ are distinct. Lagrange interpolation of $R_x$ at $z=0$ from these points gives \eqref{eq:h-path-interpolation}. The coefficients depend only on the points and on the factors $F_{p(k+1)}^m$, not on $x$, and they are ratios of integers with $O(km^2)$ bits. Replacing edges by paths and interpolating through Fibonacci numbers is the technique used by Vadhan~\cite{vadhan} for counting vertex covers.
+\end{proof}
+Summing \eqref{eq:h-path-interpolation} over $x$ expresses the number of independent sets of a bipartite graph $G$, equivalently of its vertex covers, which is \#P-complete to compute~\cite{pb}, through the numbers of independent sets of the graphs $G_{p(k+1)}$ with $p\in\mathcal P_m$. These are the numbers of sub-instances falsifying $h_k$ in the $m+1$ instances $D_k(G_p)$.
+
+\begin{thebibliography}{99}
+\bibitem{ds} N. Dalvi and D. Suciu. The dichotomy of probabilistic inference for unions of conjunctive queries. \emph{Journal of the ACM} 59(6), Article 30, 2012. doi:10.1145/2395116.2395119. Numbering in this note follows the extended author version, \url{https://homes.cs.washington.edu/~suciu/jacm-dichotomy.pdf}.
+\bibitem{ks} B. Kenig and D. Suciu. A dichotomy for the generalized model counting problem for unions of conjunctive queries. \emph{PODS}, 2021, pp. 312--324. For the lemma and appendix numbering, see \href{https://arxiv.org/abs/2008.00896v2}{arXiv:2008.00896v2}.
+\bibitem{hn} \emph{A monotone 2-CNF with an exponential lower bound for syntactically multilinear circuits}. Companion manuscript, December 2026. Theorems 1 and 4, Proposition 5, Lemmas 19 and 20 and Section 9. \url{https://github.com/dysfunctor/exponential-multilinear-circuits}.
+\bibitem{hc} OpenAI. \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}. November 24, 2026 edition. See \href{https://github.com/openai/math}{github.com/openai/math}. Imported through \cite{hn}.
+\bibitem{monet} M. Monet. Solving a special case of the intensional vs extensional conjecture in probabilistic databases. \emph{PODS}, 2020, pp. 149--163. \href{https://arxiv.org/abs/1912.11864}{arXiv:1912.11864}.
+\bibitem{oh} D. Olteanu and J. Huang. Using OBDDs for efficient query evaluation on probabilistic databases. \emph{SUM}, 2008, LNCS 5291, pp. 326--340.
+\bibitem{js} A. Jha and D. Suciu. Knowledge compilation meets database theory: compiling queries to decision diagrams. \emph{ICDT}, 2011, pp. 162--173.
+\bibitem{blrs} P. Beame, J. Li, S. Roy, and D. Suciu. Exact model counting of query expressions: limitations of propositional methods. \emph{ACM Trans. Database Syst.} 42(1), Article 1, 2017.
+\bibitem{fo} R. Fink and D. Olteanu. Dichotomies for queries with negation in probabilistic databases. \emph{ACM Trans. Database Syst.} 41(1), Article 4, 2016.
+\bibitem{ams} A. Amarilli, M. Monet, and D. Suciu. The non-cancelling intersections conjecture. arXiv:2401.16210, 2024.
+\bibitem{pb} J. S. Provan and M. O. Ball. The complexity of counting cuts and of computing the probability that a graph is connected. \emph{SIAM J. Comput.} 12(4):777--788, 1983.
+\bibitem{vadhan} S. P. Vadhan. The complexity of counting in sparse, regular, and planar graphs. \emph{SIAM J. Comput.} 31(2):398--427, 2001.
+\end{thebibliography}
+\end{document}

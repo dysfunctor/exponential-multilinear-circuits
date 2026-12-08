@@ -13,8 +13,8 @@
 \begin{document}
 \maketitle
 
-This is a human-written note. AI was used for formatting, rewording individual sentences, literature search and
-fact-checking.
+This is a human-written note. AI was used for formatting, rewording individual sentences, literature search,
+fact-checking, and filling out references.
 
 \section*{Context}
 
@@ -200,7 +200,48 @@ given by a multilinear circuit,
 each term $g_\ell(x_{U_\ell})h_\ell(x_{\overline U_\ell})$ has a low price, whereas the tensor for $P$ has a high price.
 
 
-%\subsection*{The hard function and probabilistic databases}
+\subsection*{The hard function and some applications in probabilistic database theory}
+
+The hard function itself is a simple monotone 2-CNF~\cite{hrubes}:
+\[
+H_n(x,y)=\bigwedge_{1\le i<j\le n}\bigl((x_i\lor y_{ij})\land(x_j\lor y_{ij})\bigr).
+\]
+
+This Boolean function is closely related to a family of Boolean functions studied by Dalvi and Suciu in probabilistic database theory~\cite{ds}.
+The simplest of these is
+\[
+h_0(x,y,z)=\bigvee_{i,j\in[n]}(x_i\land y_{ij}\land z_j).
+\]
+More generally, for $k\geq 1$, define
+\[
+h_k=\bigvee_{i,j\in[n]}
+\left(
+(x_i\land y^{(1)}_{ij})
+\lor
+\bigvee_{\ell=1}^{k-1}(y^{(\ell)}_{ij}\land y^{(\ell+1)}_{ij})
+\lor
+(y^{(k)}_{ij}\land z_j)
+\right).
+\]
+It turns out that by reduction, the multilinear circuit lower bound for $H_n$ extends to the $h_0$ and $h_k$ functions in any characteristic!
+
+Several dichotomy theorems appear to follow (pending verification). 
+For brevity, I will use terminology from probabilistic database theory without
+defining it. First, we get a dichotomy theorem for ``self-join-free CQs".
+It was already known that ``hierarchical''~\cite{ds07} self-join-free CQs queries have small d-D circuits (in fact, linear size read-once Boolean formulas~\cite{oh}). By a direct restriction argument from $h_0$, 
+one can show that every nonhierarchical self-join-free CQ requires exponentially large d-D circuits.
+
+We also get an analogue of Dalvi and Suciu's dichotomy theorem for UCQs.
+Dalvi and Suciu showed that for ``safe'' UCQs, probability evaluation takes
+polynomial time, and for ``unsafe'' UCQs, probability evaluation is \#P-hard~\cite{ds}.
+One can see that their polynomial time algorithm for safe queries corresponds to a polynomial size
+syntactically multilinear circuit (however, it's not known whether these have polynomial size d-D circuits~\cite{js,monet,mo}).
+For unsafe queries, reduction from $h_0$ gives an exponential lower bound on syntactically multilinear arithmetic circuit size in characteristic $0$.
+
+We also answer Monet's open problem 2~\cite{monet} via reduction from $h_k$, and as a result we get a dichotomy
+ theorem for the d-D size of so-called $\mathcal{H}$-queries.
+
+
 
 \begin{thebibliography}{99}
 \bibitem{akv} N. Alon, M. Kumar, and B. L. Volk. Unbalancing sets and an almost quadratic lower bound for syntactically
@@ -229,11 +270,20 @@ well-structured graph-driven parity-FBDDs. \emph{RAIRO Theor. Inform. Appl.} 36(
 \bibitem{bhw03} H. Brosenne, M. Homeister, and S. Waack. Lower bounds for general graph-driven read-once parity
 branching programs. MFCS, 2003, LNCS 2747, pp.~290--299.
 \href{https://doi.org/10.1007/978-3-540-45138-9_23}{doi:10.1007/978-3-540-45138-9\_23}.
+\bibitem{ds07} N. Dalvi and D. Suciu. Efficient query evaluation on probabilistic databases. \emph{VLDB J.}
+16(4):523--544, 2007. \href{https://doi.org/10.1007/s00778-006-0004-3}{doi:10.1007/s00778-006-0004-3}.
+\bibitem{ds} N. Dalvi and D. Suciu. The dichotomy of probabilistic inference for unions of conjunctive queries.
+\emph{J. ACM} 59(6):30:1--30:87, 2012. \href{https://doi.org/10.1145/2395116.2395119}{doi:10.1145/2395116.2395119}.
 \bibitem{darwiche} A. Darwiche. On the tractable counting of theory models and its application to truth maintenance
 and belief revision. \emph{J. Appl. Non-Classical Logics} 11(1--2):11--34, 2001.
 \href{https://doi.org/10.3166/jancl.11.11-34}{doi:10.3166/jancl.11.11-34}.
 \bibitem{dm} A. Darwiche and P. Marquis. A knowledge compilation map. \emph{J. Artificial Intelligence Res.}
 17:229--264, 2002. \href{https://doi.org/10.1613/jair.989}{doi:10.1613/jair.989}.
+\bibitem{hrubes} P. Hrube\v{s}. On hardness of multilinearization, and VNP-completeness in characteristics two. ECCC
+TR15-067, 2015. Journal version: \emph{ACM Trans. Comput. Theory} 9(1):1:1--1:14, 2016.
+\href{https://doi.org/10.1145/2940323}{doi:10.1145/2940323}.
+\bibitem{js} A. Jha and D. Suciu. Knowledge compilation meets database theory: compiling queries to decision diagrams.
+ICDT, 2011, pp.~162--173. \href{https://doi.org/10.1145/1938551.1938574}{doi:10.1145/1938551.1938574}.
 \bibitem{jukna88} S. Jukna. Entropy of contact circuits and lower bounds on their complexity. \emph{Theoret. Comput.
 Sci.} 57:113--129, 1988. \href{https://doi.org/10.1016/0304-3975(88)90166-1}{doi:10.1016/0304-3975(88)90166-1}.
 \bibitem{juknabook} S. Jukna. \emph{Boolean Function Complexity: Advances and Frontiers}. Algorithms and Combinatorics
@@ -243,10 +293,14 @@ pp.~102--111. \href{https://doi.org/10.1109/SCT.1993.336536}{doi:10.1109/SCT.199
 \bibitem{kmw} M. Krause, C. Meinel, and S. Waack. Separating the eraser Turing machine classes $L_e$, $NL_e$,
 co-$NL_e$ and $P_e$. \emph{Theoret. Comput. Sci.} 86:267--275, 1991.
 \href{https://doi.org/10.1016/0304-3975(91)90021-S}{doi:10.1016/0304-3975(91)90021-S}.
+\bibitem{monet} M. Monet. Solving a special case of the intensional vs extensional conjecture in probabilistic
+databases. PODS, 2020, pp.~149--163. \href{https://doi.org/10.1145/3375395.3387642}{doi:10.1145/3375395.3387642}.
 \bibitem{mo} M. Monet and D. Olteanu. Towards deterministic decomposable circuits for safe queries. AMW, 2018,
 CEUR Workshop Proceedings 2100. \href{https://arxiv.org/abs/1912.11098}{arXiv:1912.11098}.
 \bibitem{ml} A monotone 2-CNF with an exponential lower bound for syntactically multilinear circuits. 2026.
 \url{https://github.com/dysfunctor/exponential-multilinear-circuits}.
+\bibitem{oh} D. Olteanu and J. Huang. Using OBDDs for efficient query evaluation on probabilistic databases.
+SUM, 2008, LNCS 5291, pp.~326--340. \href{https://doi.org/10.1007/978-3-540-87993-0_26}{doi:10.1007/978-3-540-87993-0\_26}.
 \bibitem{hc} OpenAI. Circuit lower bounds for Hamiltonian cycle and the permanent. November 24, 2026 edition.
 \url{https://github.com/openai/math/blob/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}.
 \bibitem{ss} J. Simon and M. Szegedy. A new lower bound theorem for read-only-once branching programs and its
