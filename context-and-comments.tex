@@ -14,14 +14,14 @@
 \maketitle
 
 This is a human-written note. AI was used for formatting, rewording individual sentences, literature search,
-fact-checking, and filling out references.
+fact-checking, filling out references, and making a diagram.
 
 \section*{Context}
 
 OpenAI recently released a slew of lower bound results, solving several long standing problems in complexity theory.
 These results include a quasi-polynomial lower bound for the size of general
 arithmetic circuits computing the Hamiltonian Cycle polynomial, which yields the separation $\mathrm{VP} \neq \mathrm{VNP}$~\cite{hc}.
-An interesting aspect of these proofs was that they used a new lower bound framework based on tensor geometry.
+An interesting aspect of these proofs is that they use a new lower bound framework based on tensor geometry.
 
 About a decade ago, during my PhD, I studied restricted classes of Boolean circuits that are related to algorithms for
 the model counting problem. The model counting problem asks: given a representation of a Boolean function,
@@ -31,19 +31,37 @@ efficient model counting algorithms. Many algorithms for model counting proceed 
 interest to one of these restricted circuits, then applying its efficient model counting algorithm.
  Hence, a size lower bound for one of these circuit classes implies a lower bound on the runtime of algorithms that compile
 to that circuit class. A central line of research in the field of \emph{knowledge compilation} studies the relative
-succinctness of the different circuit classes with efficient model counting. For more background on
+succinctness of different circuit classes with efficient model counting. For more background on
 knowledge compilation, see Darwiche and Marquis~\cite{dm}.
 
 One of the most general circuit classes that admit efficient model counting is known as
-a ``d-D'' circuit~\cite{mo}. The ``d'' stands for deterministic, and imposes the requirement that no assignment makes both branches of
-any OR gate accept simultaneously. The ``D'' stands for decomposable, and requires that the two children of each AND gate
+a ``d-D'' circuit~\cite{mo}. The ``d'' stands for deterministic-OR, and imposes the requirement that no assignment makes both branches of
+any OR gate accept simultaneously. The ``D'' stands for decomposable-AND, and requires that the two children of each AND gate
 have non-overlapping variable sets. These d-D circuits can be viewed as a generalization of the more commonly known ``d-DNNF''
 circuit class~\cite{darwiche} in which we drop the NNF (negation normal form) requirement, meaning that internal negation gates are allowed.
 Efficient model counting for d-D circuits can be done recursively: at each AND gate, multiply the number of satisfying
 assignments of the children, for each OR gate, add the number of satisfying assignments, and at NOT gates over $n$
 variables, calculate $2^n - {}$(number of child satisfying assignments).
 
-Around 2015--2016, I attacked the problem of proving superpolynomial lower bounds for d-D circuits for any
+A key motivation for studying lower bounds for d-D circuits is to understand the limitations of knowledge compilation as an approach to model counting.
+We expect that \#P-hard counting problems do not have efficient model counting algorithms in general, whether by knowledge compilation or any other approach.
+A natural question, then, is whether standard approaches to knowledge compilation capture all tractable cases of model counting. 
+To establish an exponential separation, it suffices to exhibit a family of Boolean functions that admit polynomial-time model counting 
+yet require exponentially large d-D circuits.
+
+We obtain this separation~\cite{ml} for a particularly simple family of monotone
+2-CNFs, used earlier by Hrube\v{s}~\cite{hrubes}:
+\[
+H_n(x,y)=\bigwedge_{1\le i<j\le n}\bigl((x_i\lor y_{ij})\land(x_j\lor y_{ij})\bigr).
+\]
+While counting the satisfying assignments of the function \(H_n\) is easy, counting the satisfying assignments of arbitrary
+restrictions of \(H_n\) is \#P-hard.\footnote{Given a simple graph $G$, we can obtain the vertex-cover formula of its incidence graph from $H_n$ by setting
+$y_{ij}=1$ for every nonedge of $G$. It follows from the proof
+of Provan and Ball~\cite[p.~782, Fig.~2]{pb} that counting vertex
+covers of such incidence graphs is \#P-hard.} In retrospect, this makes \(H_n\) a natural candidate for the separation: d-D circuits are closed
+ under restrictions, so a small d-D circuit for \(H_n\) would allow us to efficiently count the satisfying assignments of any of its restrictions.
+
+Going back to my PhD, it was around 2015--2016 when I tried to find superpolynomial lower bounds for d-D circuits for any
 explicit Boolean function. At this time, lower bounds were being proven for increasingly general circuit classes with efficient model counting, all the way up to d-DNNF circuits~\cite{blrs,bcms14,bl,bcms}. However, these
 techniques did not extend to d-D circuits. Ultimately I was not able to prove the lower bounds on d-D circuits that I was looking for, but in the process
 I found a close connection between d-D circuits and a natural
@@ -51,13 +69,13 @@ model of computation known as ``read-once parity branching programs'' (read-once
 
 A read-once $\oplus$-BP~\cite{wegener} is a nondeterministic branching program in which each
 variable is queried at most once along any path, and an input is accepted if and only if it has an odd number of
-accepting computation paths. My observation was that the quasipolynomial simulation of decision-DNNFs by FBDDs due to Beame, Li, Roy and Suciu~\cite{blrs}
- could be adapted to transform d-D circuits of size $S$ into read-once $\oplus$-BPs of size $2^{O(\log^2 S)}$. Therefore, a lower bound of $2^{\Omega(n)}$ for read-once $\oplus$-BPs would imply a lower bound of $2^{\Omega(\sqrt{n})}$ for d-D circuits.
+accepting computation paths. I observed that the quasipolynomial simulation of decision-DNNFs by FBDDs due to Beame, Li, Roy and Suciu~\cite{blrs}
+ could be adapted to transform d-D circuits of size $S$ into read-once $\oplus$-BPs of size $2^{O(\log^2 S)}$. Therefore, a lower bound of, say, $2^{\Omega(n)}$ for read-once $\oplus$-BPs would imply a lower bound of $2^{\Omega(\sqrt{n})}$ for d-D circuits.
 
-Unfortunately, this doesn't really help us in the search for d-D lower bounds because it is an even longer-standing open problem~\cite[Research Problem~16.14]{juknabook} to prove lower bounds on read-once $\oplus$-BPs! This is rather surprising,
+Unfortunately, this doesn't really help us in the search for d-D lower bounds because it is an even longer-standing open problem~\cite[Research Problem~16.14]{juknabook} to prove exponential lower bounds on read-once $\oplus$-BPs! This is rather surprising,
 as we've known exponential lower bounds on read-once nondeterministic branching programs since the 80s~\cite{jukna88,kmw}, and
-even on read-$k$ nondeterministic branching programs~\cite{brs}. Yet until November 2026 the best lower bound for read-once $\oplus$-BPs was $\Omega(n^2/\log^2 n)$~\cite{volk}, improving an $\Omega(n^{3/2}/\log n)$ lower bound from the 90s~\cite{kw}. Exponential lower bounds were known for the
-special case of \emph{graph-driven} read-once $\oplus$-BPs~\cite{bhw,bhw03,bww}, but they don't imply d-D lower bounds because in general the Beame--Li--Roy--Suciu
+even on read-$k$ nondeterministic branching programs~\cite{brs}. Yet until November 2026 the best lower bound for read-once $\oplus$-BPs was $\Omega(n^2/\log^2 n)$~\cite{volk}, which improved on an $\Omega(n^{3/2}/\log n)$ lower bound from the 90s~\cite{kw}. Exponential lower bounds were known for the
+special case of \emph{graph-driven} read-once $\oplus$-BPs~\cite{bhw,bhw03,bww}, but they don't imply d-D lower bounds because the Beame--Li--Roy--Suciu
 transformation applied to d-D circuits can produce read-once $\oplus$-BPs outside of this class.
 
 Why should lower bounds on read-once $\oplus$-BPs be difficult to prove? Srikanth Srinivasan (private communication, 2018) pointed out that
@@ -98,7 +116,7 @@ read-once $\oplus$-BPs and mABPs. I was curious about whether, with the addition
 read-once $\oplus$-BPs, this could be improved to an exponential lower bound.
 
 I set up a Codex workspace containing the OpenAI tensor geometry papers, and in one prompt each, ChatGPT 6.2 Astra
-provided these lower bounds for both circuit classes. After a bit of inspection I saw that the d-D and read-once $\oplus$-BP lower bounds were, in fact, derived from an exponential lower bound for syntactically multilinear
+proved these lower bounds for both circuit classes. After a bit of inspection I saw that both the d-D and read-once $\oplus$-BP lower bounds were, in fact, derived from an exponential lower bound for syntactically multilinear
 circuits in characteristic two. Paul Beame suggested that this result could be generalized to arbitrary characteristic,
 and thereby also yield an exponential lower bound for read-once (non-oblivious) arithmetic branching programs. With
 substantial additional prompting (mostly saying ``continue'' when it looked like progress was being made), ChatGPT 6.2 Sol
@@ -116,22 +134,20 @@ and \url{https://chatgpt.com/s/cx_6b172e78e7dc81919fa3d4a1a4caa2c5}
 \end{itemize}
 
 At the moment, I am in the process of simplifying the multilinear circuit lower bound proofs, and understanding how
-they use results from OpenAI's tensor geometry framework. A Lean formalization is in progress in
-\url{https://github.com/cslib-community/cslib-frontier}. So far, the formalization has covered the new material in the
-multilinear circuit lower bound. It remains to formalize the needed results from OpenAI's Hamiltonian Cycle paper~\cite{hc}.
+they use results from OpenAI's tensor geometry framework. I have completed a Lean formalization which is currently being upstreamed to \url{https://github.com/cslib-community/cslib-frontier}.
 
 \section*{Comments on the proof}
 
 I am far from a satisfactory understanding of this proof as well as the underlying tensor geometry tools. These
 are some early comments and remarks.
 
-Firstly, there are two fairly different lower bound proofs depending on whether the ``ports'' hypothesis from the OpenAI papers
+There are two fairly different lower bound proofs depending on whether the ``ports'' hypothesis from the OpenAI papers
 holds or not, for a given field characteristic. The exact statement of this hypothesis is not important for these remarks, but
 at a high level it is about whether a ``supercharged'' kind of expander exists. Assuming ports,~\cite{hc} already shows an exponential
-lower bound for general arithmetic circuits. Assuming no-ports,~\cite{hc} proves only a quasipolynomial lower bound. So our proof needs
+lower bound for general arithmetic circuits. Assuming no-ports,~\cite{hc} proves only a quasipolynomial lower bound. So our proof only needs
 to show an exponential lower bound for multilinear circuits under the no-ports assumption.
 
-Secondly, under the no-ports case, we have two somewhat different arguments for characteristic two and arbitrary characteristic. We'll focus on characteristic two
+Under the no-ports case, we have two somewhat different arguments for characteristic two and arbitrary characteristic. We'll focus on characteristic two
 because the proof is simpler.
 
 \subsection*{The balanced frontier}
@@ -177,7 +193,7 @@ f(x)=\bigoplus_{\ell=1}^{L}
 \left(g_\ell(x_{U_\ell})\land
 h_\ell(x_{\overline U_\ell})\right).
 \]
-So the rectangles that appear in the decomposition need not contain only satisfying assignments. An individual rectangle may contain
+So the rectangles that appear in the decomposition could contain both satisfying and nonsatisfying assignments. In particular, an individual rectangle may contain
 nonsatisfying assignments as long as this assignment appears in an even number of rectangles. 
 For similar reasons, this rectangle-cover argument does not extend directly to d-D circuits or syntactically multilinear circuits, 
 where cancellation between terms is also possible.
@@ -200,14 +216,10 @@ given by a multilinear circuit,
 each term $g_\ell(x_{U_\ell})h_\ell(x_{\overline U_\ell})$ has a low price, whereas the tensor for $P$ has a high price.
 
 
-\subsection*{The hard function and some applications in probabilistic database theory}
+\subsection*{Some applications in probabilistic database theory}
 
-The hard function itself is a simple monotone 2-CNF~\cite{hrubes}:
-\[
-H_n(x,y)=\bigwedge_{1\le i<j\le n}\bigl((x_i\lor y_{ij})\land(x_j\lor y_{ij})\bigr).
-\]
-
-This Boolean function is closely related to a family of Boolean functions studied by Dalvi and Suciu in probabilistic database theory~\cite{ds}.
+The hard function $H_n$ introduced earlier is closely related to a family of Boolean functions
+studied by Dalvi and Suciu in probabilistic database theory~\cite{ds}.
 The simplest of these is
 \[
 h_0(x,y,z)=\bigvee_{i,j\in[n]}(x_i\land y_{ij}\land z_j).
@@ -228,7 +240,7 @@ It turns out that by reduction, the multilinear circuit lower bound for $H_n$ ex
 Several dichotomy theorems appear to follow (pending verification). 
 For brevity, I will use terminology from probabilistic database theory without
 defining it. First, we get a dichotomy theorem for ``self-join-free CQs".
-It was already known that ``hierarchical''~\cite{ds07} self-join-free CQs queries have small d-D circuits (in fact, linear size read-once Boolean formulas~\cite{oh}). By a direct restriction argument from $h_0$, 
+It was already known that ``hierarchical''~\cite{ds07} self-join-free CQs have small d-D circuits (in fact, linear size read-once Boolean formulas~\cite{oh}). By a direct restriction argument from $h_0$, 
 one can show that every nonhierarchical self-join-free CQ requires exponentially large d-D circuits.
 
 We also get an analogue of Dalvi and Suciu's dichotomy theorem for UCQs.
@@ -303,6 +315,11 @@ CEUR Workshop Proceedings 2100. \href{https://arxiv.org/abs/1912.11098}{arXiv:19
 SUM, 2008, LNCS 5291, pp.~326--340. \href{https://doi.org/10.1007/978-3-540-87993-0_26}{doi:10.1007/978-3-540-87993-0\_26}.
 \bibitem{hc} OpenAI. Circuit lower bounds for Hamiltonian cycle and the permanent. November 24, 2026 edition.
 \url{https://github.com/openai/math/blob/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}.
+\bibitem{pb} J. S. Provan and M. O. Ball.
+The complexity of counting cuts and of computing the probability
+that a graph is connected.
+\emph{SIAM J. Comput.} 12(4):777--788, 1983.
+\href{https://doi.org/10.1137/0212053}{doi:10.1137/0212053}.
 \bibitem{ss} J. Simon and M. Szegedy. A new lower bound theorem for read-only-once branching programs and its
 applications. In \emph{Advances in Computational Complexity Theory}, DIMACS Series in Discrete Mathematics and
 Theoretical Computer Science 13, AMS, 1993, pp.~183--193.
