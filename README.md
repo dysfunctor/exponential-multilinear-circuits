@@ -135,6 +135,28 @@ programs. Exponential knowledge-compilation bounds were known for
 deterministic decomposable circuits in negation normal form. The paper
 reviews these results and the role of internal negations. [Alon, Kumar and Volk](https://arxiv.org/abs/1708.02037) · [Volk](https://arxiv.org/abs/2607.05944) · [Bova, Capelli, Mengel and Slivovsky](https://ijcai.org/proceedings/2016/147)
 
+## Lean formalization
+
+The main theorem is formalized in Lean 4. The [`lean/`](lean) folder is a
+small Lake project that pins the proof to one commit of a fork of
+[cslib-frontier](https://github.com/cslib-community/cslib-frontier):
+[`dysfunctor/complexitylib@a910bc3`](https://github.com/dysfunctor/complexitylib/tree/multilinear-lb-2026-12-22),
+tagged `multilinear-lb-2026-12-22`. The proof is being upstreamed into
+cslib-frontier piece by piece.
+
+[`lean/MultilinearLowerBound.lean`](lean/MultilinearLowerBound.lean) restates
+the theorem in full, without the library's abbreviations for the bound:
+
+| Lean name | Statement |
+| --- | --- |
+| `MultilinearLowerBound.main` | Over every field, some `δ > 0` gives at least `2^{N^δ}` gates for all large `n` |
+| `MultilinearLowerBound.main_uniform` | For each characteristic, zero or a prime, one `δ` and one threshold work for all fields of that characteristic |
+
+Both depend only on the standard axioms `propext`, `Classical.choice` and
+`Quot.sound`, as the file's `#print axioms` lines report. The proof has
+no `sorry` and no `native_decide`. Circuit size counts gates, and the
+inputs are the `N = n + binom(n,2)` bits of `H_n` in a fixed numbering.
+
 ## Building
 
 ```bash
@@ -142,3 +164,14 @@ tectonic multilinear-circuit-lower-bound.tex
 ```
 
 This writes the compiled PDF next to the LaTeX source.
+
+To check the Lean proof, install [elan](https://github.com/leanprover/elan)
+and run:
+
+```bash
+cd lean && lake exe cache get && lake build
+```
+
+`lake exe cache get` downloads prebuilt Mathlib. The proof's own modules
+(about 2,500 of them, plus the parts of cslib they use) are compiled from
+source, which takes hours on a laptop.

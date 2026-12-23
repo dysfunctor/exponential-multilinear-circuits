@@ -1,0 +1,15 @@
+name = "multilinear-lower-bound"
+defaultTargets = ["MultilinearLowerBound"]
+
+# The proof lives in a fork of cslib-frontier, pinned to one commit. The tag
+# `multilinear-lb-2026-12-22` points at the same commit and keeps it reachable.
+# Bump `rev` together with `lean-toolchain`, which must equal the toolchain at that commit.
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/dysfunctor/complexitylib"
+rev = "a910bc3cb19a0af1d4e359225275c95f3a657588"
+
+[[lean_lib]]
+name = "MultilinearLowerBound"
+# This file does not use the module system, but it imports modules that do.
+allowNonModules = true
